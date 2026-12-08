@@ -296,3 +296,34 @@ for (const path of PATHS) {
       }));
   }
 }
+
+// ---------- Task 7: motion ----------
+const hiddenMotion = `[...document.querySelectorAll('[data-reveal], [data-bubble]')]
+  .filter((el) => parseFloat(getComputedStyle(el).opacity) < 0.99)
+  .map((el) => el.tagName + '.' + el.className)`;
+
+for (const path of PATHS) {
+  test(`${path} no JS: nothing is left invisible`, () =>
+    withPage({ path, width: 390, js: false }, async (page) => {
+      assert.deepEqual(await page.evaluate(hiddenMotion), []);
+    }));
+
+  test(`${path} reduced motion: everything visible right away`, () =>
+    withPage({ path, width: 390, reducedMotion: true }, async (page) => {
+      await new Promise((r) => setTimeout(r, 300));
+      assert.equal(await page.evaluate(() => document.documentElement.classList.contains('motion-ready')), false);
+      assert.deepEqual(await page.evaluate(hiddenMotion), []);
+    }));
+
+  test(`${path} motion on: everything visible after scrolling through`, () =>
+    withPage({ path, width: 390 }, async (page) => {
+      assert.equal(await page.evaluate(() => document.documentElement.classList.contains('motion-ready')), true);
+      const height = await page.evaluate(() => document.body.scrollHeight);
+      for (let y = 0; y <= height; y += 400) {
+        await page.evaluate((top) => window.scrollTo(0, top), y);
+        await new Promise((r) => setTimeout(r, 120));
+      }
+      await new Promise((r) => setTimeout(r, 2000));
+      assert.deepEqual(await page.evaluate(hiddenMotion), []);
+    }));
+}

@@ -24,7 +24,20 @@ const ogImage = new URL('/og-image.png', Astro.site).href;
   <head>
     <meta charset="utf-8" />
     <!-- Lets CSS tell "JS will run" apart from "no JS", so enhanced widgets don't flash. -->
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        // Hide animated elements before first paint (no flash), unless the visitor asked for reduced
+        // motion. If the motion script hasn't started within 3s, show everything anyway.
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          root.classList.add('motion-ready');
+          setTimeout(function () {
+            if (!('motionStarted' in root.dataset)) root.classList.remove('motion-ready');
+          }, 3000);
+        }
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />

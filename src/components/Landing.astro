@@ -59,12 +59,12 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
 <!-- Safety: second on the page, because it is the first worry of the people Nomi is for. -->
 <section id="safety" class="section safety">
   <div class="container">
-    <h2 class="section-title">{t('safety.title')}</h2>
-    <p class="section-subtitle">{t('safety.subtitle')}</p>
+    <h2 class="section-title" data-reveal>{t('safety.title')}</h2>
+    <p class="section-subtitle" data-reveal>{t('safety.subtitle')}</p>
     <ul class="safety-cards">
       {
         safety.map((s) => (
-          <li class="card">
+          <li class="card" data-reveal>
             <span class="icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" set:html={s.icon} />
             </span>
@@ -82,11 +82,11 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
 <!-- How it works -->
 <section id="how" class="section how">
   <div class="container">
-    <h2 class="section-title">{t('how.title')}</h2>
+    <h2 class="section-title" data-reveal>{t('how.title')}</h2>
     <ol class="steps">
       {
         steps.map((s) => (
-          <li>
+          <li data-reveal>
             <span class="step-n" aria-hidden="true">{s.n}</span>
             <h3>{s.title}</h3>
             <p>{s.body}</p>
@@ -100,13 +100,17 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
 <!-- Features: one gallery, screens as tabs, device switch -->
 <ScreenGallery lang={lang} />
 
+<script>
+  import '../scripts/reveal';
+</script>
+
 <!-- FAQ -->
 <section id="faq" class="section faq">
   <div class="container narrow">
-    <h2 class="section-title">{t('faq.title')}</h2>
+    <h2 class="section-title" data-reveal>{t('faq.title')}</h2>
     {
       faq.map((f) => (
-        <details>
+        <details data-reveal>
           <summary>{f.q}</summary>
           <p>{f.a}</p>
         </details>
@@ -118,7 +122,7 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
 <!-- Download CTA -->
 <section id="download" class="download">
   <div class="container">
-    <div class="panel">
+    <div class="panel" data-reveal>
     <h2>{t('cta.title')}</h2>
     <p>{t('cta.subtitle')}</p>
       <StoreBadges lang={lang} />

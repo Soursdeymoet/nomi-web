@@ -170,3 +170,9 @@ img {
     padding: 64px 0;
   }
 }
+
+/* Entrance motion (src/scripts/reveal.ts). Hidden only while motion is on; see Base.astro. */
+.motion-ready [data-reveal],
+.motion-ready [data-bubble] {
+  opacity: 0;
+}

@@ -96,3 +96,37 @@ for (const [lang, file] of Object.entries(pages)) {
     assert.doesNotMatch(readDist(file), /<article[^>]*class="feature/);
   });
 }
+
+// ---------- Task 7: motion ----------
+import { builtCss } from './helpers.mjs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import path from 'node:path';
+import { root } from './helpers.mjs';
+
+test('hidden-initial motion styles only apply under .motion-ready', () => {
+  const css = builtCss();
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, sel, body]) => /data-(reveal|bubble)/.test(sel) && /opacity:\s*0(?![.\d])/.test(body));
+  assert.ok(rules.length > 0, 'expected hidden-initial rules for [data-reveal]/[data-bubble]');
+  for (const [, sel] of rules) {
+    for (const part of sel.split(',')) assert.match(part.trim(), /^\.motion-ready\b/, `unscoped: ${part.trim()}`);
+  }
+});
+
+test('landing page has reveal targets', () => {
+  assert.ok((readDist('index.html').match(/data-reveal/g) ?? []).length >= 8);
+});
+
+test('landing JS is at most 10 KB gzipped', () => {
+  const html = readDist('index.html');
+  const srcs = [...html.matchAll(/<script[^>]*src="(\/_astro\/[^"]+\.js)"/g)].map((m) => m[1]);
+  const files = new Set(srcs);
+  // Follow static imports one level (Astro splits shared chunks).
+  for (const s of srcs) {
+    const code = readFileSync(path.join(root, 'dist', s), 'utf8');
+    for (const m of code.matchAll(/from\s*"\.\/([^"]+\.js)"/g)) files.add('/_astro/' + m[1]);
+  }
+  const total = [...files].reduce((n, f) => n + gzipSync(readFileSync(path.join(root, 'dist', f))).length, 0);
+  assert.ok(total <= 10 * 1024, `${total} bytes gzipped across ${[...files].join(', ')}`);
+});
