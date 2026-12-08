@@ -1,16 +1,11 @@
 ---
 // The whole landing page, rendered for one language. pages/index.astro (en) and
 // pages/km/index.astro (km) both render this with their own `lang`.
-import PhoneFrame from './PhoneFrame.astro';
 import StoreBadges from './StoreBadges.astro';
 import HeroVisual from './HeroVisual.astro';
+import ScreenGallery from './ScreenGallery.astro';
 import { useTranslations, type Lang, type UiKey } from '../i18n/ui';
 
-import discovery from '../assets/screens/discovery.png';
-import lookingFor from '../assets/screens/looking-for.png';
-import chat from '../assets/screens/chat.png';
-import profile from '../assets/screens/profile.png';
-import privacy from '../assets/screens/privacy.png';
 
 interface Props {
   lang: Lang;
@@ -23,17 +18,6 @@ const steps = [1, 2, 3].map((n) => ({
   n,
   title: t(`how.${n}.title` as UiKey),
   body: t(`how.${n}.body` as UiKey),
-}));
-
-const features = [
-  { key: 'discover', img: discovery, alt: t('phone.alt.discovery') },
-  { key: 'lookingFor', img: lookingFor, alt: t('phone.alt.lookingFor') },
-  { key: 'chat', img: chat, alt: t('phone.alt.chat') },
-  { key: 'profile', img: profile, alt: t('phone.alt.profile') },
-].map((f) => ({
-  ...f,
-  title: t(`features.${f.key}.title` as UiKey),
-  body: t(`features.${f.key}.body` as UiKey),
 }));
 
 // Line icons (24px grid, stroked with currentColor) for the five safety items, in order:
@@ -113,25 +97,8 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
   </div>
 </section>
 
-<!-- Features -->
-<section id="features" class="section features">
-  <div class="container">
-    <h2 class="section-title">{t('features.title')}</h2>
-    <div class="feature-list">
-      {
-        features.map((f, i) => (
-          <article class:list={['feature', { flip: i % 2 === 1 }]}>
-            <div class="feature-copy">
-              <h3>{f.title}</h3>
-              <p>{f.body}</p>
-            </div>
-            <PhoneFrame src={f.img} alt={f.alt} width={260} />
-          </article>
-        ))
-      }
-    </div>
-  </div>
-</section>
+<!-- Features: one gallery, screens as tabs, device switch -->
+<ScreenGallery lang={lang} />
 
 <!-- FAQ -->
 <section id="faq" class="section faq">
@@ -253,34 +220,6 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
     margin: 0;
   }
 
-  /* Features */
-  .feature-list {
-    display: flex;
-    flex-direction: column;
-    gap: 96px;
-    margin-top: 64px;
-  }
-  .feature {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 48px;
-    align-items: center;
-    justify-items: center;
-  }
-  .feature.flip .feature-copy {
-    order: 2;
-  }
-  .feature-copy {
-    max-width: 440px;
-  }
-  .feature h3 {
-    font-size: clamp(24px, 3vw, 32px);
-  }
-  .feature p {
-    color: var(--ink-2);
-    font-size: 18px;
-  }
-
   /* Safety */
   .safety {
     background: var(--surface-2);
@@ -396,8 +335,7 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
   }
 
   @media (max-width: 860px) {
-    .hero-inner,
-    .feature {
+    .hero-inner {
       grid-template-columns: minmax(0, 1fr);
     }
     .hero {
@@ -415,15 +353,6 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
     }
     .hero :global(.stage) {
       width: min(100%, 380px);
-    }
-    .feature.flip .feature-copy {
-      order: 0;
-    }
-    .feature-copy {
-      text-align: center;
-    }
-    .feature-list {
-      gap: 72px;
     }
     .steps {
       grid-template-columns: 1fr;

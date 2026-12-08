@@ -78,3 +78,21 @@ for (const [lang, file] of Object.entries(pages)) {
     assert.equal((safety.match(/<li class="card"/g) ?? []).length, 5);
   });
 }
+
+// ---------- Task 6: screen gallery ----------
+for (const [lang, file] of Object.entries(pages)) {
+  const features = () => readDist(file).match(/<section[^>]*id="features"[\s\S]*?<\/section>/)?.[0] ?? '';
+  test(`${lang}: gallery has 5 tabs, 5 panels, 15 device figures`, () => {
+    const f = features();
+    assert.equal((f.match(/role="tab"/g) ?? []).length, 5);
+    assert.equal((f.match(/role="tabpanel"/g) ?? []).length, 5);
+    assert.equal((f.match(/<figure[^>]*data-device="(phone|tablet|foldable)"/g) ?? []).length, 15);
+  });
+  test(`${lang}: gallery device switch has 3 toggle buttons`, () => {
+    const group = features().match(/<div[^>]*role="group"[\s\S]*?<\/div>/)?.[0] ?? '';
+    assert.equal((group.match(/aria-pressed=/g) ?? []).length, 3);
+  });
+  test(`${lang}: old alternating feature articles are gone`, () => {
+    assert.doesNotMatch(readDist(file), /<article[^>]*class="feature/);
+  });
+}

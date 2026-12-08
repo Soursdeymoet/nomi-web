@@ -1,0 +1,289 @@
+---
+// Features as one gallery: tabs pick a screen, a small switch picks the device.
+// Without JS, every screen is listed (text + phone screenshot) and the controls are hidden.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import PhoneFrame from './PhoneFrame.astro';
+import { useTranslations, type Lang, type UiKey } from '../i18n/ui';
+
+import phoneDiscovery from '../assets/screens/discovery.png';
+import phoneLookingFor from '../assets/screens/looking-for.png';
+import phoneChat from '../assets/screens/chat.png';
+import phoneProfile from '../assets/screens/profile.png';
+import phonePrivacy from '../assets/screens/privacy.png';
+import tabletDiscovery from '../assets/screens/tablet/discovery.png';
+import tabletLookingFor from '../assets/screens/tablet/looking-for.png';
+import tabletChat from '../assets/screens/tablet/chat.png';
+import tabletProfile from '../assets/screens/tablet/profile.png';
+import tabletPrivacy from '../assets/screens/tablet/privacy.png';
+import foldDiscovery from '../assets/screens/foldable/discovery.png';
+import foldLookingFor from '../assets/screens/foldable/looking-for.png';
+import foldChat from '../assets/screens/foldable/chat.png';
+import foldProfile from '../assets/screens/foldable/profile.png';
+import foldPrivacy from '../assets/screens/foldable/privacy.png';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+type Screen = { key: string; alt: UiKey; phone: ImageMetadata; tablet: ImageMetadata; foldable: ImageMetadata };
+const screens: Screen[] = [
+  { key: 'discover', alt: 'phone.alt.discovery', phone: phoneDiscovery, tablet: tabletDiscovery, foldable: foldDiscovery },
+  { key: 'lookingFor', alt: 'phone.alt.lookingFor', phone: phoneLookingFor, tablet: tabletLookingFor, foldable: foldLookingFor },
+  { key: 'chat', alt: 'phone.alt.chat', phone: phoneChat, tablet: tabletChat, foldable: foldChat },
+  { key: 'profile', alt: 'phone.alt.profile', phone: phoneProfile, tablet: tabletProfile, foldable: foldProfile },
+  { key: 'privacy', alt: 'phone.alt.privacy', phone: phonePrivacy, tablet: tabletPrivacy, foldable: foldPrivacy },
+];
+const devices = ['phone', 'tablet', 'foldable'] as const;
+const label = (k: string) => t(k as UiKey);
+---
+
+<section id="features" class="section gallery" data-gallery data-active-device="phone">
+  <div class="container">
+    <h2 class="section-title">{t('features.title')}</h2>
+
+    <div class="controls">
+      <div class="tabs" role="tablist" aria-label={t('features.title')}>
+        {
+          screens.map((s, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${s.key}`}
+              aria-controls={`panel-${s.key}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              tabindex={i === 0 ? 0 : -1}
+            >
+              {label(`gallery.tab.${s.key}`)}
+            </button>
+          ))
+        }
+      </div>
+      <div class="devices" role="group" aria-label={t('gallery.device.label')}>
+        {
+          devices.map((d, i) => (
+            <button type="button" data-device-button={d} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {label(`gallery.device.${d}`)}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="panels">
+      {
+        screens.map((s, i) => (
+          <div
+            role="tabpanel"
+            id={`panel-${s.key}`}
+            aria-labelledby={`tab-${s.key}`}
+            tabindex="0"
+            class="panel"
+            data-active={i === 0 ? '' : undefined}
+          >
+            <div class="panel-copy">
+              <h3>{label(`features.${s.key}.title`)}</h3>
+              <p>{label(`features.${s.key}.body`)}</p>
+            </div>
+            <div class="panel-visual">
+              <figure data-device="phone">
+                <PhoneFrame src={s.phone} alt={t(s.alt)} width={260} />
+              </figure>
+              <figure data-device="tablet">
+                <div class="frame frame-tablet">
+                  <Image src={s.tablet} alt={t(s.alt)} width={420} densities={[1, 2]} loading="lazy" />
+                </div>
+              </figure>
+              <figure data-device="foldable">
+                <div class="frame frame-foldable">
+                  <Image src={s.foldable} alt={t(s.alt)} width={380} densities={[1, 2]} loading="lazy" />
+                </div>
+              </figure>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initGallery } from '../scripts/gallery';
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach(initGallery);
+</script>
+
+<style>
+  .gallery figure {
+    margin: 0;
+  }
+
+  /* ---- Without JS: a plain list of screens, phone screenshots only. ---- */
+  .controls {
+    display: none;
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    justify-items: center;
+    text-align: center;
+    margin-top: 56px;
+  }
+  .gallery figure:not([data-device='phone']) {
+    display: none;
+  }
+
+  /* ---- With JS: tabs, one panel, one device at a time. ---- */
+  :global(.js) .controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  :global(.js) .panel:not([data-active]) {
+    display: none;
+  }
+  :global(.js) .gallery figure {
+    display: none;
+  }
+  :global(.js) .gallery[data-active-device='phone'] figure[data-device='phone'],
+  :global(.js) .gallery[data-active-device='tablet'] figure[data-device='tablet'],
+  :global(.js) .gallery[data-active-device='foldable'] figure[data-device='foldable'] {
+    display: block;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: var(--shadow-soft);
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs button,
+  .devices button {
+    font: inherit;
+    cursor: pointer;
+    border: 0;
+    border-radius: 999px;
+    min-height: 44px;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .tabs button {
+    padding: 0 18px;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--ink-2);
+    background: transparent;
+  }
+  .tabs button:hover {
+    color: var(--ink);
+  }
+  .tabs button[aria-selected='true'] {
+    background: var(--pink-solid);
+    color: #fff;
+  }
+  .devices {
+    display: flex;
+    gap: 4px;
+  }
+  .devices button {
+    padding: 0 14px;
+    font-size: 14px;
+    color: var(--ink-3);
+    background: transparent;
+  }
+  .devices button[aria-pressed='true'] {
+    color: var(--pink-strong);
+    background: var(--pink-soft);
+    font-weight: 600;
+  }
+
+  :global(.js) .panel {
+    margin-top: 40px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    text-align: start;
+    gap: 48px;
+    max-width: 920px;
+    margin-inline: auto;
+  }
+  .panel:focus-visible {
+    border-radius: var(--radius);
+  }
+  .panel-copy h3 {
+    font-size: clamp(24px, 3vw, 32px);
+  }
+  .panel-copy p {
+    color: var(--ink-2);
+    font-size: 18px;
+    max-width: 440px;
+  }
+  .panel-visual {
+    justify-self: center;
+    min-height: 0;
+  }
+
+  /* Tablet and foldable: a plain rounded bezel, no notch. */
+  .frame {
+    padding: 10px;
+    background: #111;
+    border-radius: 26px;
+    box-shadow:
+      0 0 0 2px #2a2a2e,
+      0 30px 60px -20px rgb(212 42 87 / 0.3);
+  }
+  .frame :global(img) {
+    border-radius: 16px;
+    width: 100%;
+  }
+  .frame-tablet {
+    width: min(420px, 100%);
+  }
+  .frame-foldable {
+    width: min(380px, 100%);
+  }
+
+  @media (max-width: 560px) {
+    .tabs button {
+      padding: 0 14px;
+    }
+  }
+  @media (max-width: 860px) {
+    :global(.js) .panel {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      text-align: center;
+      justify-items: center;
+      margin-top: 28px;
+    }
+    .panel-copy p {
+      font-size: 16px;
+      margin-inline: auto;
+    }
+    .panel-visual :global(.phone) {
+      --pw: min(220px, 62vw);
+    }
+    .frame-tablet {
+      width: min(340px, 86vw);
+    }
+    .frame-foldable {
+      width: min(300px, 78vw);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tabs button,
+    .devices button {
+      transition: none;
+    }
+  }
+</style>

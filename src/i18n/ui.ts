@@ -51,6 +51,19 @@ const en = {
   'features.profile.body':
     'Great photos, your interests and a short bio. Share your Nomi QR code or user code to add friends instantly.',
 
+  'features.privacy.title': 'Privacy you control',
+  'features.privacy.body':
+    'Choose who can find you, who can message you and whether people see you online.',
+  'gallery.tab.discover': 'Nearby',
+  'gallery.tab.lookingFor': 'Looking for',
+  'gallery.tab.chat': 'Chat',
+  'gallery.tab.profile': 'Profile',
+  'gallery.tab.privacy': 'Privacy',
+  'gallery.device.label': 'Show on',
+  'gallery.device.phone': 'Phone',
+  'gallery.device.tablet': 'Tablet',
+  'gallery.device.foldable': 'Foldable',
+
   'safety.title': 'Your privacy stays in your hands',
   'safety.subtitle': 'Nomi is built so you decide who sees you and who can reach you.',
   'safety.1.title': 'Approximate distance only',
@@ -141,6 +154,20 @@ const km: Record<keyof typeof en, string> = {
   'features.profile.title': 'ប្រវត្តិរូបដែលជាខ្លួនអ្នក',
   'features.profile.body':
     'រូបថតល្អៗ ចំណង់ចំណូលចិត្ត និងការពិពណ៌នាខ្លី។ ចែករំលែកកូដ QR ឬកូដអ្នកប្រើ Nomi ដើម្បីបន្ថែមមិត្តភក្តិភ្លាមៗ។',
+
+  // Draft Khmer: needs native speaker review (features.privacy.*, gallery.*).
+  'features.privacy.title': 'ឯកជនភាពដែលអ្នកគ្រប់គ្រង',
+  'features.privacy.body':
+    'ជ្រើសរើសថាអ្នកណាអាចរកឃើញអ្នក អ្នកណាអាចផ្ញើសារមកអ្នក និងថាតើគេឃើញអ្នកកំពុងអនឡាញឬអត់។',
+  'gallery.tab.discover': 'នៅក្បែរ',
+  'gallery.tab.lookingFor': 'កំពុងស្វែងរក',
+  'gallery.tab.chat': 'ជជែក',
+  'gallery.tab.profile': 'ប្រវត្តិរូប',
+  'gallery.tab.privacy': 'ឯកជនភាព',
+  'gallery.device.label': 'បង្ហាញលើ',
+  'gallery.device.phone': 'ទូរសព្ទ',
+  'gallery.device.tablet': 'ថេប្លេត',
+  'gallery.device.foldable': 'ទូរសព្ទបត់',
 
   'safety.title': 'ឯកជនភាពរបស់អ្នក ស្ថិតក្នុងដៃអ្នក',
   'safety.subtitle': 'Nomi ត្រូវបានបង្កើតឡើង ដើម្បីឱ្យអ្នកសម្រេចថាអ្នកណាឃើញអ្នក និងអ្នកណាអាចទាក់ទងអ្នកបាន។',

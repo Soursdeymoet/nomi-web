@@ -23,6 +23,8 @@ const ogImage = new URL('/og-image.png', Astro.site).href;
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
+    <!-- Lets CSS tell "JS will run" apart from "no JS", so enhanced widgets don't flash. -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
