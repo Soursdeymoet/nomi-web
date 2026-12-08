@@ -2,21 +2,26 @@
 @import '@fontsource-variable/kantumruy-pro';
 
 :root {
+  /* "Cozy blush": warm cream surfaces, brand pink for accents. */
   --pink: #d42a57;
   --pink-dark: #8e1c3b;
-  --pink-soft: #fdeef2;
+  --pink-soft: #fde9ee;
   /* Fill behind white text: brand pink in both modes (4.9:1 with white). */
   --pink-solid: #d42a57;
-  --pink-solid-hover: #8e1c3b;
+  --pink-solid-hover: #b01f47;
   /* Pink text on --pink-soft (AA at small sizes). */
   --pink-strong: #8e1c3b;
-  --ink: #16161a;
-  --ink-2: #4a4a55;
-  --ink-3: #686872;
-  --line: #ececf0;
-  --surface: #ffffff;
-  --surface-2: #f6f6f8;
+  --blush: #ffd9e3;
+  --ink: #3a1f27;
+  --ink-2: #66474f;
+  --ink-3: #7a5c63;
+  --line: #f1e0e3;
+  --surface: #fffaf6;
+  --surface-2: #fff3ec;
+  --card: #ffffff;
+  --shadow-soft: 0 1px 2px rgb(142 28 59 / 0.06), 0 12px 32px -12px rgb(212 42 87 / 0.18);
   --radius: 20px;
+  --radius-sm: 14px;
   --max: 1120px;
   --font: 'Kantumruy Pro Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light dark;
@@ -24,15 +29,18 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --pink: #ef5a82;
-    --pink-soft: #2a1219;
-    --pink-strong: #f27a9b;
-    --ink: #f4f4f6;
-    --ink-2: #c4c4cc;
-    --ink-3: #9a9aa4;
-    --line: #2a2a31;
-    --surface: #0f0f12;
-    --surface-2: #18181d;
+    --pink: #f27399;
+    --pink-soft: #3a1622;
+    --pink-strong: #f7a3bb;
+    --blush: #3d1a26;
+    --ink: #f8eeef;
+    --ink-2: #d8c5c9;
+    --ink-3: #ad969c;
+    --line: #3a2a2f;
+    --surface: #1a1214;
+    --surface-2: #22181b;
+    --card: #2a1d21;
+    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.5);
   }
 }
 
