@@ -101,16 +101,23 @@ The owner picked approach 1.
    phones.
 5. **Features as a screen gallery** (`#features`). Changed by the owner on 2026-12-08 (replaces the
    four alternating phone sections, which repeated a screenshot on every scroll):
-   - Main tabs pick a **screen**: Nearby, Looking for, Chat, Profile, Privacy. The feature title and
-     text beside the device change with the tab (existing `features.*` copy; Privacy gets new keys).
+   - **Auto-advancing carousel (owner change, 2026-12-08, replaces screen tabs):** screens slide
+     horizontally on their own, about every 4s, Nearby → Looking for → Chat → Profile → Privacy →
+     Nearby, looping forward forever. The feature title and text travel with each slide (existing
+     `features.*` copy; Privacy gets new keys). Switching device moves to the *next* screen on the new
+     device and the loop carries on from there (e.g. on Looking for, switch to Foldable → Chat on
+     Foldable). Required for accessibility (WCAG 2.2.2): a pause/play button; autoplay pauses while
+     the pointer or keyboard focus is inside; no autoplay with reduced motion; five small dots show
+     progress and jump to a screen. Autoplay only runs while the gallery is on screen.
    - A small secondary switch picks the **device**: Phone, Tablet, Foldable. Phone = the iPhone set in
      `src/assets/screens/`; Tablet = the iPad set; Foldable = the iPhone Duo folded set (the only
      foldable set with all five screens). Sources: `../design/screenshots/{ipad,duo-outer}/`.
    - Only the visible device/screen image loads; others load when chosen.
    - Without JS: no tabs or switch; the five screens show as a simple stacked list (text + phone
      screenshot), so nothing is lost.
-   - Accessible tabs: `role="tablist"`/`tab`/`tabpanel`, arrow-key navigation, 44px targets; the
-     device switch is a group of toggle buttons with `aria-pressed`.
+   - Carousel semantics: `aria-roledescription="carousel"` region, slides as `role="group"`
+     `aria-roledescription="slide"`, off-screen slides `inert`; 44px targets; the device switch is a
+     group of toggle buttons with `aria-pressed`.
 6. **FAQ** (`#faq`). The existing `<details>` list, restyled as soft rounded rows with comfortable
    padding and a +/− indicator.
 7. **Download** (`#download`). Rounded pink panel with `cta.title`, `cta.subtitle` and the official
@@ -164,7 +171,8 @@ Khmer versions are drafts; flag them for native review in the hand-off.
   order.
 - Approach 1: restyle in place.
 - Swap to the official App Store / Google Play badges as part of this work.
-- Features become one screen gallery: screens as main tabs, a small Phone / Tablet / Foldable switch.
+- Features become one screen gallery with a small Phone / Tablet / Foldable switch; screens auto-advance
+  in a loop instead of tabs, and a device switch continues with the next screen.
 
 ## My calls (owner can override)
 
