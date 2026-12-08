@@ -1,18 +1,21 @@
 ---
-// Hero picture: two tilted iPhones (Nearby + a chat) with two chat bubbles beside them.
-// Sized with container units so the whole arrangement scales with its column.
+// Hero picture: an iPhone Duo held partly folded, Nearby on one half and Aliza's profile on the
+// other, a tilted iPhone with a chat standing in front of its right half, and two chat bubbles. Sized with container units so the whole arrangement
+// scales with its column.
 //
 // Motion (only with .motion-ready, i.e. motion allowed and JS on):
-// - each phone rises in and settles into its tilt, then floats slowly (CSS);
+// - the Duo rises in while it opens from more folded to its resting fold, then floats slowly (CSS;
+//   the fold is DuoFrame's);
 // - the bubbles type ("…") and then send their message, one after the other (hero.ts);
-// - on desktop the phones and bubbles drift a few px toward the mouse (hero.ts sets --mx/--my).
-// Each phone has three wrappers so these never fight over one transform: .slot (position + mouse
+// - on desktop the Duo and bubbles drift a few px toward the mouse (hero.ts sets --mx/--my).
+// Each device has three wrappers so these never fight over one transform: .slot (position + mouse
 // drift via `translate`), .enter (entrance `transform`), .float (idle `translate`), then the
-// phone's own tilt.
+// iPhone's own tilt.
+import DuoFrame from './DuoFrame.astro';
 import PhoneFrame from './PhoneFrame.astro';
+import chat from '../assets/screens/hero/chat-jonas.png';
 import { useTranslations, type Lang } from '../i18n/ui';
-import discovery from '../assets/screens/ios/discovery.png';
-import chat from '../assets/screens/ios/chat.png';
+import nearby from '../assets/screens/duo-open/nearby.png';
 
 interface Props {
   lang: Lang;
@@ -28,17 +31,17 @@ const bubbles = [
 
 <div class="hero-visual">
   <div class="stage">
-    <div class="slot slot-a" style="--tilt:-5deg;--depth:10px">
+    <div class="slot slot-duo" style="--depth:12px">
       <div class="enter">
         <div class="float">
-          <PhoneFrame src={discovery} alt={t('phone.alt.discovery')} width={260} tilt={-5} eager />
+          <DuoFrame src={nearby} alt={t('hero.duo.alt')} width={520} eager />
         </div>
       </div>
     </div>
-    <div class="slot slot-b" style="--tilt:4deg;--depth:18px">
+    <div class="slot slot-phone" style="--depth:20px">
       <div class="enter">
         <div class="float">
-          <PhoneFrame src={chat} alt={t('phone.alt.chat')} width={240} tilt={4} />
+          <PhoneFrame src={chat} alt={t('hero.chat.alt')} width={170} tilt={5} />
         </div>
       </div>
     </div>
@@ -69,11 +72,10 @@ const bubbles = [
   .stage {
     container-type: inline-size;
     position: relative;
-    width: min(100%, 460px);
-    /* Phones run off the bottom edge of the hero, like the approved mockup. */
-    aspect-ratio: 1 / 1.08;
-    overflow-y: clip;
-    overflow-x: visible;
+    --duo-top: max(11cqi, 34px);
+    width: min(100%, 540px);
+    /* The open Duo with a bubble above it, and the iPhone standing in front reaching below it. */
+    aspect-ratio: 1 / 1.02;
   }
   .slot,
   .bubble {
@@ -83,25 +85,27 @@ const bubbles = [
   }
   .slot {
     position: absolute;
-    --pw: 50cqi;
   }
-  .slot-a {
-    left: 4cqi;
-    top: 12cqi;
+  .slot-duo {
+    left: 2cqi;
+    /* Low enough that the first bubble (one line, ~37px) only overlaps the frame's top edge. */
+    top: var(--duo-top);
     z-index: 1;
+    --dw: 92cqi;
   }
-  .slot-b {
-    left: 46cqi;
-    top: 24cqi;
+  /* In front of the Duo's right half, over the bottom of Aliza's profile. */
+  .slot-phone {
+    left: 66cqi;
+    top: calc(var(--duo-top) + 23cqi);
     z-index: 2;
-    --pw: 46cqi;
+    --pw: 30cqi;
   }
 
   .bubble {
     --depth: 26px;
     position: absolute;
     z-index: 3;
-    max-width: 62cqi;
+    max-width: 82cqi;
     padding: 8px 14px;
     font-size: 14px;
     line-height: 1.4;
@@ -118,8 +122,8 @@ const bubbles = [
     transform-origin: bottom left;
   }
   .bubble-out {
-    top: 13cqi;
-    right: 0;
+    bottom: 1cqi;
+    left: 30cqi;
     background: var(--pink-solid);
     color: #fff;
     border-bottom-right-radius: 6px;
@@ -170,18 +174,15 @@ const bubbles = [
     :global(.motion-ready) .enter {
       animation: phone-in 1.1s cubic-bezier(0.2, 0.9, 0.25, 1.05) both;
     }
-    :global(.motion-ready) .slot-a .enter {
-      animation-delay: 0.25s;
-    }
-    :global(.motion-ready) .slot-b .enter {
-      animation-delay: 0.45s;
+    :global(.motion-ready) .slot-phone .enter {
+      animation-delay: 0.7s;
     }
     :global(.motion-ready) .float {
-      animation: float 6s ease-in-out 1.4s infinite alternate;
+      animation: float 6s ease-in-out 1.6s infinite alternate;
     }
-    :global(.motion-ready) .slot-b .float {
+    :global(.motion-ready) .slot-phone .float {
       animation-duration: 7s;
-      animation-delay: 1.6s;
+      animation-delay: 1.9s;
     }
     .bubble {
       transition:
@@ -204,11 +205,11 @@ const bubbles = [
       animation-delay: 0.3s;
     }
   }
-  /* Rise in from below, upright, and settle into the phone's tilt. */
+  /* Rise in from below (the Duo opens its fold meanwhile, in DuoFrame). */
   @keyframes phone-in {
     from {
       opacity: 0;
-      transform: translateY(60px) rotate(calc(var(--tilt) * -1));
+      transform: translateY(60px);
     }
     to {
       opacity: 1;

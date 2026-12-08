@@ -1,5 +1,5 @@
 ---
-import mark from '../assets/brand/nomi-mark.svg?raw';
+import Wordmark from './Wordmark.astro';
 import { homePath, languages, useTranslations, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -16,8 +16,7 @@ const otherLang = (Object.keys(languages) as Lang[]).find((l) => l !== lang)!;
 <header class="header">
   <div class="container header-inner">
     <a class="brand" href={home} aria-label="Nomi">
-      <span class="brand-mark" set:html={mark} />
-      <span class="brand-name">Nomi</span>
+      <Wordmark />
     </a>
     <nav class="nav" aria-label="Main">
       <span class="nav-pill" aria-hidden="true"></span>
@@ -90,16 +89,8 @@ const otherLang = (Object.keys(languages) as Lang[]).find((l) => l !== lang)!;
   .brand {
     display: flex;
     align-items: center;
-    gap: 8px;
     text-decoration: none;
-    color: var(--ink);
-    font-weight: 700;
-    font-size: 22px;
     min-height: 44px;
-  }
-  .brand-mark :global(svg) {
-    width: 32px;
-    height: 32px;
   }
   .nav {
     position: relative;
@@ -175,11 +166,11 @@ const otherLang = (Object.keys(languages) as Lang[]).find((l) => l !== lang)!;
 
   /* The logo's two sparkle lines draw in on load; header.ts replays it on hover. */
   @media (prefers-reduced-motion: no-preference) {
-    .brand-mark :global(svg g g path) {
+    .brand :global(.sparkle path) {
       stroke-dasharray: 100;
       animation: sparkle 0.5s ease-out 0.3s both;
     }
-    .brand-mark :global(svg g g path + path) {
+    .brand :global(.sparkle path + path) {
       animation-delay: 0.42s;
     }
   }
@@ -219,11 +210,7 @@ const otherLang = (Object.keys(languages) as Lang[]).find((l) => l !== lang)!;
       font-size: 15px;
       white-space: nowrap;
     }
-    .brand {
-      font-size: 20px;
-    }
-    .brand-mark :global(svg) {
-      width: 28px;
+    .brand :global(.wordmark) {
       height: 28px;
     }
     .brand,
@@ -232,14 +219,10 @@ const otherLang = (Object.keys(languages) as Lang[]).find((l) => l !== lang)!;
       white-space: nowrap;
     }
   }
-  /* Smallest phones: the long Khmer button needs the room, so show just the logo mark. */
+  /* Smallest phones: a slightly smaller wordmark so the long Khmer button still fits. */
   @media (max-width: 360px) {
-    .brand-name {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
+    .brand :global(.wordmark) {
+      height: 24px;
     }
     .actions {
       gap: 4px;

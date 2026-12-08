@@ -1,0 +1,43 @@
+---
+// "Nomi" drawn in the app icon's style: the pink N with its tail and sparkle (the mark from
+// src/assets/brand/nomi-mark.svg, unscaled) followed by "omi" in the same 128-unit round stroke.
+// Decorative: the link around it carries the name ("Nomi") for screen readers.
+// Colours come from the page tokens, so it follows light and dark mode.
+---
+
+<svg class="wordmark" viewBox="270 120 1910 680" aria-hidden="true" focusable="false">
+  <g class="letters" fill="none" stroke-width="128" stroke-linecap="round" stroke-linejoin="round">
+    <path class="n" d="M352 664V360L672 664V360" />
+    <path class="rest" d="M900 524a150 140 0 1 0 300 0a150 140 0 1 0 -300 0" />
+    <path class="rest" d="M1458 664V532a95 95 0 0 1 190 0V664M1648 532a95 95 0 0 1 190 0V664" />
+    <path class="rest" d="M2096 664V460" />
+  </g>
+  <path class="n-fill" d="M288 560V766Q288 788 308 782C366 766 416 732 416 668V560Z" />
+  <circle class="rest-fill" cx="2096" cy="300" r="64" />
+  <g class="sparkle" fill="none" stroke-width="54" stroke-linecap="round">
+    <path d="M713 247L744 163" />
+    <path d="M781 309L862 271" />
+  </g>
+</svg>
+
+<style>
+  .wordmark {
+    display: block;
+    height: 34px;
+    width: auto;
+    overflow: visible;
+  }
+  .n,
+  .sparkle {
+    stroke: var(--pink);
+  }
+  .n-fill {
+    fill: var(--pink);
+  }
+  .rest {
+    stroke: var(--ink);
+  }
+  .rest-fill {
+    fill: var(--ink);
+  }
+</style>

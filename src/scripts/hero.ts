@@ -1,7 +1,7 @@
 // Hero life: the two chat bubbles play out a tiny conversation (typing dots, then the message,
-// one after the other), and on desktop the phones drift a few px toward the mouse.
+// one after the other), and on desktop the Duo and bubbles drift a few px toward the mouse.
 // Only when motion is allowed: with reduced motion (or no JS) the bubbles simply show their
-// messages and nothing moves. The phones' entrance and float are pure CSS (HeroVisual.astro).
+// messages and nothing moves. The Duo's entrance, fold and float are pure CSS (HeroVisual, DuoFrame).
 
 const stage = document.querySelector<HTMLElement>('.hero-visual .stage');
 const motion = document.documentElement.classList.contains('motion-ready');

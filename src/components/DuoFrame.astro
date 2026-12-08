@@ -1,0 +1,135 @@
+---
+// An iPhone Duo held partly folded, like a book open toward you, around the screenshot of its
+// unfolded inner screen (src/assets/screens/duo-open/, 2853x2007).
+// It is one continuous screen that bends: the frame runs only around the outside, and nothing
+// marks the hinge (no rim, bezel, seam or shading there), as on the real phone. The fold is
+// drawn by turning each half --fold degrees around the hinge, in 3D.
+// Both halves show the same image (one download), each clipped to its half; only the first has
+// alt text. Sizes are fractions of the whole device's width (--size), like PhoneFrame.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  /** Rendered width of the whole device in CSS pixels; images are generated at 1x and 2x. */
+  width?: number;
+  eager?: boolean;
+}
+
+const { src, alt, width = 480, eager = false } = Astro.props;
+---
+
+<div class="duo" style={`--w:${width}px`}>
+  {
+    (['l', 'r'] as const).map((side) => (
+      <div class={`half half-${side}`}>
+        <div class="screen">
+          <Image
+            src={src}
+            alt={side === 'l' ? alt : ''}
+            aria-hidden={side === 'r' ? 'true' : undefined}
+            width={width}
+            densities={[1, 2]}
+            loading={eager ? 'eager' : 'lazy'}
+            fetchpriority={eager ? 'high' : 'auto'}
+          />
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  /* A parent may set --dw to size it fluidly; otherwise --w, capped to the viewport. */
+  .duo {
+    --size: var(--dw, min(var(--w), 92vw));
+    --fold: 32deg;
+    --rim: 0.008;
+    --bezel: 0.011;
+    --r-outer: 0.045;
+    --r-screen: 0.032;
+    display: flex;
+    width: var(--size);
+    perspective: calc(var(--size) * 3.4);
+    perspective-origin: 50% 40%;
+  }
+  .half {
+    flex: 1;
+    padding: calc(var(--size) * var(--rim));
+    background: linear-gradient(135deg, #9a9aa0 0%, #3a3a3f 20%, #1d1d21 55%, #6c6c72 100%);
+    box-shadow:
+      0 calc(var(--size) * 0.05) calc(var(--size) * 0.08) calc(var(--size) * -0.03) rgb(40 20 26 / 0.45),
+      0 calc(var(--size) * 0.07) calc(var(--size) * 0.12) calc(var(--size) * -0.05) rgb(212 42 87 / 0.32);
+  }
+  @media (prefers-color-scheme: dark) {
+    .half {
+      box-shadow:
+        0 calc(var(--size) * 0.05) calc(var(--size) * 0.08) calc(var(--size) * -0.03) rgb(0 0 0 / 0.6),
+        0 calc(var(--size) * 0.07) calc(var(--size) * 0.12) calc(var(--size) * -0.05) rgb(212 42 87 / 0.35);
+    }
+  }
+  .screen {
+    position: relative;
+    overflow: hidden;
+    /* Each half shows its half of the 2853x2007 screenshot. */
+    aspect-ratio: 1426.5 / 2007;
+    border: calc(var(--size) * var(--bezel)) solid #050506;
+    background: #fff;
+    isolation: isolate;
+  }
+  .screen :global(img) {
+    position: absolute;
+    top: 0;
+    width: 200%;
+    height: 100%;
+    max-width: none;
+  }
+  /* The hinge side of each half: no rim, no bezel, square corners. */
+  .half-l {
+    padding-right: 0;
+    border-radius: calc(var(--size) * var(--r-outer)) 0 0 calc(var(--size) * var(--r-outer));
+    transform-origin: 100% 50%;
+    transform: rotateY(var(--fold));
+  }
+  .half-l .screen {
+    border-right: 0;
+    border-radius: calc(var(--size) * var(--r-screen)) 0 0 calc(var(--size) * var(--r-screen));
+  }
+  .half-l .screen :global(img) {
+    left: 0;
+  }
+  .half-r {
+    padding-left: 0;
+    border-radius: 0 calc(var(--size) * var(--r-outer)) calc(var(--size) * var(--r-outer)) 0;
+    transform-origin: 0 50%;
+    transform: rotateY(calc(var(--fold) * -1));
+  }
+  .half-r .screen {
+    border-left: 0;
+    border-radius: 0 calc(var(--size) * var(--r-screen)) calc(var(--size) * var(--r-screen)) 0;
+  }
+  .half-r .screen :global(img) {
+    right: 0;
+  }
+
+  /* On load (motion allowed, JS on) it opens from more folded to its resting fold. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.motion-ready) .half-l {
+      animation: duo-open-l 1.4s cubic-bezier(0.25, 0.8, 0.25, 1) 0.35s both;
+    }
+    :global(.motion-ready) .half-r {
+      animation: duo-open-r 1.4s cubic-bezier(0.25, 0.8, 0.25, 1) 0.35s both;
+    }
+  }
+  @keyframes duo-open-l {
+    from {
+      transform: rotateY(55deg);
+    }
+  }
+  @keyframes duo-open-r {
+    from {
+      transform: rotateY(-55deg);
+    }
+  }
+</style>

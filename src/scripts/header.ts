@@ -69,7 +69,7 @@ if (header) {
   const brand = header.querySelector<HTMLElement>('.brand');
   brand?.addEventListener('pointerenter', () => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    brand.querySelectorAll<SVGPathElement>('svg g g path').forEach((path) => {
+    brand.querySelectorAll<SVGPathElement>('.sparkle path').forEach((path) => {
       path.style.animation = 'none';
       void path.getBoundingClientRect();
       path.style.animation = '';

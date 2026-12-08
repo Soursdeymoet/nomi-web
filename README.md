@@ -39,8 +39,13 @@ both languages and both color schemes, plus the gallery, motion and reduced-moti
 - `src/components/Landing.astro`: landing page sections (hero → safety → how it works → gallery → FAQ → download)
 - `src/components/Header.astro` + `src/scripts/header.ts`: sticky header; see-through at the top,
   a floating capsule once scrolled, a pill marking the section in view (desktop), logo sparkle
-- `src/components/HeroVisual.astro` + `src/scripts/hero.ts`: tilted phones and chat bubbles in the hero;
-  entrance and float are CSS, the typing-then-send bubbles and mouse drift are hero.ts
+- `src/components/Wordmark.astro`: the "Nomi" logo, drawn in the N mark's stroke (SVG, follows the
+  color scheme)
+- `src/components/HeroVisual.astro` + `src/scripts/hero.ts`: the hero picture, a partly folded iPhone
+  Duo with a chat iPhone in front and two chat bubbles; entrance, fold and float are CSS, the
+  typing-then-send bubbles and mouse drift are hero.ts
+- `src/components/DuoFrame.astro`: CSS-drawn iPhone Duo, partly folded in 3D around the unfolded
+  inner-screen screenshot; nothing marks the hinge, as on the real phone
 - `src/components/PhoneFrame.astro`: CSS-drawn iPhone (`model="iphone"`) or Pixel-style Android
   (`model="android"`) around a screenshot, at the real device's proportions
 - `src/components/ScreenGallery.astro` + `src/scripts/gallery.ts`: the auto-advancing screen carousel
@@ -58,10 +63,15 @@ both languages and both color schemes, plus the gallery, motion and reduced-moti
   8 Dec 2026 from the `Nomi_Fold11` emulator (unfolded 1:1, Dev build, demo status bar) because the
   store set only had them in other fold shapes; copy them to `nomi-app/store/raw/android-fold-square/`
   if the store listing should use them too
+- `src/assets/screens/duo-open/nearby.png`: the Duo's inner screen, partly folded (2853x2007),
+  captured 9 Dec 2026 from the `iPhone Duo` simulator (Dev build, status bar 09:41). Partly folded
+  matters: the app splits its panes at the hinge only in that posture
+- `src/assets/screens/hero/chat-jonas.png`: the hero iPhone's chat with Jonas Berg, captured 9 Dec 2026
+  from the `iPhone 18 Pro Max` simulator (Dev build, status bar 09:41); the gallery keeps `ios/chat.png`
 - `public/`: favicons and `og-image.png` (copied from `nomi-app/store`)
 
 **Khmer strings that still need a native speaker's review:** `hero.title.lead`, `hero.title.accent`,
-`hero.bubble.in`, `hero.bubble.out`, `hero.safetyLink`, `store.appStore.alt`, `store.play.alt`,
+`hero.bubble.in`, `hero.bubble.out`, `hero.safetyLink`, `hero.duo.alt`, `hero.chat.alt`, `store.appStore.alt`, `store.play.alt`,
 `features.privacy.*`, `gallery.*` (marked with a comment in `src/i18n/ui.ts`).
 
 Colors come from `nomi-app/store/brand-kit` (Nomi Pink `#D42A57`); the font is Kantumruy Pro,

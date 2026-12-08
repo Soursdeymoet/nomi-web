@@ -23,6 +23,8 @@ const en = {
   'hero.bubble.in': 'Hi! Coffee near RUPP? ☕',
   'hero.bubble.out': 'Sure, Saturday works 😊',
   'hero.safetyLink': 'How Nomi keeps you safe',
+  'hero.duo.alt': "Nomi on a half-folded iPhone Duo: the Nearby list beside Aliza's profile",
+  'hero.chat.alt': 'A Nomi chat with Jonas Berg: route tips and a beach photo',
   'hero.subtitle':
     'Say what you are looking for, from new friends to a language partner or a hiking buddy, then turn a quick hello into real plans.',
 
@@ -127,12 +129,14 @@ const km: Record<keyof typeof en, string> = {
 
   'hero.eyebrow': 'មាននៅភ្នំពេញហើយ',
   'hero.title': 'ជួបមនុស្សពិតៗនៅក្បែរអ្នក',
-  // Draft Khmer: needs native speaker review (hero.title.*, hero.bubble.*, hero.safetyLink).
+  // Draft Khmer: needs native speaker review (hero.title.*, hero.bubble.*, hero.safetyLink, hero.duo.alt, hero.chat.alt).
   'hero.title.lead': 'ជួបមនុស្សពិតៗ',
   'hero.title.accent': 'នៅក្បែរអ្នក',
   'hero.bubble.in': 'សួស្ដី! ទៅផឹកកាហ្វេជិត RUPP ទេ? ☕',
   'hero.bubble.out': 'បាន! ថ្ងៃសៅរ៍ខ្ញុំទំនេរ 😊',
   'hero.safetyLink': 'របៀបដែល Nomi ការពារសុវត្ថិភាពអ្នក',
+  'hero.duo.alt': 'Nomi លើ iPhone Duo ដែលបត់ពាក់កណ្ដាល៖ បញ្ជី «នៅក្បែរ» នៅក្បែរប្រវត្តិរូបរបស់ Aliza',
+  'hero.chat.alt': 'ការជជែកក្នុង Nomi ជាមួយ Jonas Berg៖ ដំបូន្មានអំពីផ្លូវ និងរូបថតឆ្នេរ',
   'hero.subtitle':
     'ប្រាប់ថាអ្នកកំពុងរកអ្វី មិត្តភក្តិ ដៃគូរៀនភាសា ឬដៃគូដើរភ្នំ ហើយប្រែក្លាយការនិយាយសួស្ដីខ្លីៗ ទៅជាការណាត់ជួបពិតប្រាកដ។',
 

@@ -196,6 +196,15 @@ Khmer versions are drafts; flag them for native review in the hand-off.
   draws under the accent, phones rise and settle into their tilt then float slowly, the two bubbles
   type ("…") then send one after the other, a live dot pulses on the eyebrow, the safety arrow
   nudges, phones drift toward the mouse on desktop. Reduced motion / no JS: final state, still.
+- Logo is a drawn wordmark (owner picked option 1 of three, after viewers read "N Nomi" as
+  "nnomi"): "Nomi" in the N mark's 128-unit round stroke, the pink N keeping its tail and sparkle,
+  "omi" in ink. The bare N mark stays for the favicon and app icon.
+- Hero shows an iPhone Duo held partly folded (owner chose partly folded over fully unfolded, then
+  the 32° fold over 20°): Nearby on one half, Aliza's profile on the other, captured from the Duo
+  simulator in its partly folded posture. One continuous screen: no rim, seam, shading or notch at
+  the hinge (owner: the real phone shows none). It opens from 55° to 32° on load. A tilted iPhone
+  with a chat with Jonas Berg stands in front of its right half (owner picked right over left, and
+  Jonas over Dara Sok).
 
 ## My calls (owner can override)
 

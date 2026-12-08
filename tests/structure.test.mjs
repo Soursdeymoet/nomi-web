@@ -41,7 +41,7 @@ for (const [lang, file] of Object.entries(pages)) {
 test('ui.ts has non-empty hero keys in both languages', async () => {
   const { ui } = await import('../src/i18n/ui.ts');
   for (const lang of ['en', 'km']) {
-    for (const key of ['hero.title.lead', 'hero.title.accent', 'hero.bubble.in', 'hero.bubble.out', 'hero.safetyLink']) {
+    for (const key of ['hero.title.lead', 'hero.title.accent', 'hero.bubble.in', 'hero.bubble.out', 'hero.safetyLink', 'hero.duo.alt', 'hero.chat.alt']) {
       assert.ok(ui[lang][key]?.trim(), `${lang} ${key} missing`);
     }
   }
@@ -61,9 +61,9 @@ for (const [lang, file] of Object.entries(pages)) {
     assert.equal(bubbles.length, 2);
     for (const b of bubbles) assert.match(b, /aria-hidden="true"/);
   });
-  test(`${lang}: hero links to #safety and loads discovery eagerly`, () => {
+  test(`${lang}: hero links to #safety and loads the Duo screen eagerly`, () => {
     assert.match(hero(), /<a[^>]*class="safety-link"[^>]*href="#safety"|<a[^>]*href="#safety"[^>]*class="safety-link"/);
-    assert.match(hero(), /<img[^>]*discovery[^>]*fetchpriority="high"|<img[^>]*fetchpriority="high"[^>]*discovery/);
+    assert.match(hero(), /<img[^>]*nearby[^>]*fetchpriority="high"|<img[^>]*fetchpriority="high"[^>]*nearby/);
   });
 }
 
@@ -165,10 +165,16 @@ test('no word is glued to the start of a link on any page', () => {
 // ---------- Realistic phone frames ----------
 for (const [lang, file] of Object.entries(pages)) {
   const html = () => readDist(file);
-  test(`${lang}: hero phones are drawn iPhones with a Dynamic Island and side buttons`, () => {
+  test(`${lang}: hero is one partly folded Duo plus one chat iPhone; only the Duo's first half is announced`, () => {
     const hero = html().match(/<section[^>]*class="hero[^"]*"[\s\S]*?<\/section>/)[0];
-    assert.equal((hero.match(/data-model="iphone"/g) ?? []).length, 2);
-    assert.equal((hero.match(/class="island"/g) ?? []).length, 2);
+    assert.equal((hero.match(/class="duo\b/g) ?? []).length, 1);
+    assert.equal((hero.match(/class="half half-[lr]\b/g) ?? []).length, 2);
+    assert.equal((hero.match(/data-model="iphone"/g) ?? []).length, 1, 'one chat iPhone in front');
+    const imgs = (hero.match(/<img[^>]*>/g) ?? []).filter((i) => i.includes('nearby'));
+    assert.equal(imgs.length, 2);
+    assert.match(imgs[0], /alt="[^"]{10,}"/);
+    assert.match(imgs[1], /\salt(="")?[\s>]/, "empty alt");
+    assert.match(imgs[1], /aria-hidden="true"/);
   });
   test(`${lang}: gallery uses the iPhone frame for iOS phones and an Android frame for Android phones`, () => {
     const figs = (id) => html().match(new RegExp(`<figure[^>]*data-device="${id}"[^>]*>[\\s\\S]*?</figure>`, 'g')) ?? [];

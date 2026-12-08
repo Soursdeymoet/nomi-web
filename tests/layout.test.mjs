@@ -136,7 +136,7 @@ for (const path of PATHS) {
           lang: box('.header .lang')?.height,
           cta: box('.header .cta')?.height,
           header: box('.header').height,
-          brandName: shown('.header .brand-name'),
+          brandName: shown('.header .wordmark'),
         };
       });
       assert.equal(r.nav, false, 'section links hidden on phones');
@@ -633,7 +633,7 @@ for (const path of PATHS) {
 test('/ @1440: logo sparkle animates, but not with reduced motion', async () => {
   const name = (reducedMotion) =>
     withPage({ path: '/', width: 1440, reducedMotion }, (page) =>
-      page.$eval('.brand-mark svg g g path', (p) => getComputedStyle(p).animationName),
+      page.$eval('.header .wordmark .sparkle path', (p) => getComputedStyle(p).animationName),
     );
   assert.notEqual(await name(false), 'none');
   assert.equal(await name(true), 'none');
@@ -685,15 +685,6 @@ const frameCheck = (sel) => `[...document.querySelectorAll('${sel}')].filter((p)
 })`;
 
 for (const path of PATHS) {
-  test(`${path} @1440: hero iPhones keep the screenshot's shape, island centered at the top, five side buttons`, () =>
-    withPage({ path, width: 1440, reducedMotion: true }, async (page) => {
-      // Measure untilted: a rotated element's bounding box is the upright box around it.
-      await page.addStyleTag({ content: '.hero .phone { transform: none !important; }' });
-      const phones = await page.evaluate(frameCheck('.hero .phone'));
-      assert.equal(phones.length, 2);
-      for (const p of phones) assert.deepEqual(p, { model: 'iphone', aspect: true, camCentered: true, camAtTop: true, buttons: 5 });
-    }));
-
   test(`${path} @1440: gallery Android phone has a centered punch-hole camera and right-side buttons`, () =>
     withPage({ path, width: 1440, reducedMotion: true }, async (page) => {
       await page.click('#features [data-platform-button="android"]');
@@ -703,6 +694,86 @@ for (const path of PATHS) {
       assert.deepEqual(phones[0], { model: 'android', aspect: true, camCentered: true, camAtTop: true, buttons: 2 });
     }));
 }
+
+// ---------- Hero: iPhone Duo, partly folded ----------
+// Each half's fold angle, from its computed rotateY matrix (left half positive, right negative).
+const foldAngles = () =>
+  [...document.querySelectorAll('.hero .duo .half')].map((h) => {
+    const m = new DOMMatrixReadOnly(getComputedStyle(h).transform);
+    return Math.round((Math.atan2(-m.m13, m.m11) * 180) / Math.PI);
+  });
+
+for (const path of PATHS) {
+  test(`${path} @1440: hero shows one partly folded Duo, one continuous screen with nothing marking the hinge`, () =>
+    withPage({ path, width: 1440, reducedMotion: true }, async (page) => {
+      const r = await page.evaluate(() => {
+        const duo = document.querySelector('.hero .duo');
+        const [l, rt] = duo.querySelectorAll('.half');
+        const imgs = [...duo.querySelectorAll('img')];
+        const cs = (el) => getComputedStyle(el);
+        return {
+          duos: document.querySelectorAll('.hero .duo').length,
+          phones: document.querySelectorAll('.hero .phone').length,
+          halves: duo.querySelectorAll('.half').length,
+          sameImage: imgs.length === 2 && imgs[0].currentSrc === imgs[1].currentSrc,
+          oneAlt: imgs.filter((i) => i.alt).length,
+          // Nothing at the hinge: no rim padding, bezel border, or decoration on the inner edges.
+          hingeRim: [cs(l).paddingRight, cs(rt).paddingLeft],
+          hingeBezel: [cs(l.querySelector('.screen')).borderRightWidth, cs(rt.querySelector('.screen')).borderLeftWidth],
+          hingeDeco: [...duo.querySelectorAll('*')].concat(duo).flatMap((el) => [':before', ':after'].map((ps) => getComputedStyle(el, ps).content)).filter((c) => c !== 'none' && c !== 'normal'),
+        };
+      });
+      assert.deepEqual(r, {
+        duos: 1, phones: 1, halves: 2, sameImage: true, oneAlt: 1,
+        hingeRim: ['0px', '0px'], hingeBezel: ['0px', '0px'], hingeDeco: [],
+      });
+      assert.deepEqual(await page.evaluate(foldAngles), [32, -32], 'resting fold');
+    }));
+
+  test(`${path} @1440: a chat iPhone stands in front of the Duo's right half, island centered, five side buttons`, () =>
+    withPage({ path, width: 1440, reducedMotion: true }, async (page) => {
+      const r = await page.evaluate(() => {
+        const phone = document.querySelector('.hero .phone').getBoundingClientRect();
+        const [, right] = [...document.querySelectorAll('.hero .duo .half')].map((h) => h.getBoundingClientRect());
+        const cx = (phone.left + phone.right) / 2;
+        const z = (sel) => +getComputedStyle(document.querySelector(sel).closest('.slot')).zIndex;
+        return { overRightHalf: cx > right.left && cx < right.right + phone.width / 2, inFront: z('.hero .phone') > z('.hero .duo') };
+      });
+      assert.deepEqual(r, { overRightHalf: true, inFront: true });
+      await page.addStyleTag({ content: '.hero .phone { transform: none !important; }' });
+      const phones = await page.evaluate(frameCheck('.hero .phone'));
+      assert.deepEqual(phones, [{ model: 'iphone', aspect: true, camCentered: true, camAtTop: true, buttons: 5 }]);
+    }));
+
+  test(`${path} @1440: unfolded and side by side, the halves rebuild the whole screenshot`, () =>
+    withPage({ path, width: 1440, reducedMotion: true }, async (page) => {
+      await page.addStyleTag({ content: '.hero .duo .half { transform: none !important; }' });
+      const r = await page.evaluate(() => {
+        const [l, rt] = [...document.querySelectorAll('.hero .duo .screen')].map((s) => s.getBoundingClientRect());
+        const img = document.querySelector('.hero .duo img');
+        return {
+          noGap: Math.abs(l.right - rt.left) <= 0.5,
+          equal: Math.abs(l.width - rt.width) <= 0.5,
+          aspect: Math.abs((l.width + rt.width) / l.height - img.naturalWidth / img.naturalHeight) < 0.01,
+        };
+      });
+      assert.deepEqual(r, { noGap: true, equal: true, aspect: true });
+    }));
+}
+
+test('/ @1440: the Duo opens from more folded to its resting fold on load', () =>
+  withPage({
+    path: '/', width: 1440,
+    before: (page) => page.evaluateOnNewDocument(() => {
+      window.__anims = [];
+      document.addEventListener('animationstart', (e) => window.__anims.push(e.animationName), true);
+    }),
+  }, async (page) => {
+    await sleep(3000);
+    const names = await page.evaluate(() => window.__anims);
+    assert.ok(names.some((n) => n.startsWith('duo-open')), `animations: ${names}`);
+    assert.deepEqual(await page.evaluate(foldAngles), [32, -32]);
+  }));
 
 // ---------- Hero animation ----------
 const recordBubbleStates = (page) =>
@@ -768,13 +839,36 @@ for (const path of PATHS) {
     }));
 }
 
-test('/ @1440: phones drift a little toward the mouse', () =>
+test('/ @1440: the Duo and bubbles drift a little toward the mouse, the bubbles further', () =>
   withPage({ path: '/', width: 1440 }, async (page) => {
     await sleep(2000);
     await page.mouse.move(40, 40);
     await page.mouse.move(60, 60);
     await sleep(900);
-    const drift = await page.$$eval('.hero .slot', (els) => els.map((e) => getComputedStyle(e).translate));
-    assert.ok(drift.every((t) => t !== 'none' && t !== '0px'), `slots did not move: ${drift}`);
-    assert.notEqual(drift[0], drift[1], 'nearer phone moves more');
+    const dx = (sel) => page.$eval(sel, (e) => Math.abs(parseFloat(getComputedStyle(e).translate) || 0));
+    const duo = await dx('.hero .slot');
+    const bubble = await dx('.hero [data-bubble]');
+    assert.ok(duo > 0, `Duo did not move: ${duo}`);
+    assert.ok(bubble > duo, `bubble ${bubble}px should move more than the Duo ${duo}px`);
   }));
+
+// ---------- Wordmark: "Nomi" drawn in the N's style, so the header no longer reads "N Nomi" ----------
+for (const path of PATHS) {
+  for (const width of [320, 1440]) {
+    test(`${path} @${width}: header shows one drawn wordmark, named "Nomi" for screen readers`, () =>
+      withPage({ path, width }, async (page) => {
+        const r = await page.$eval('.header .brand', (a) => ({
+          label: a.getAttribute('aria-label'),
+          marks: a.querySelectorAll('svg').length,
+          wordmark: !!a.querySelector('svg.wordmark[aria-hidden="true"]'),
+          text: a.textContent.trim(),
+          w: a.querySelector('svg.wordmark').getBoundingClientRect().width,
+        }));
+        assert.equal(r.label, 'Nomi');
+        assert.equal(r.marks, 1, 'only the wordmark, no separate N mark');
+        assert.ok(r.wordmark);
+        assert.equal(r.text, '', 'no separate "Nomi" text beside it');
+        assert.ok(r.w >= 60, `wordmark ${r.w}px wide`);
+      }));
+  }
+}
