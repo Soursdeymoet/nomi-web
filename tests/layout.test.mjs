@@ -438,3 +438,26 @@ for (const scheme of SCHEMES) {
       assert.equal(r.dot, r.ink3);
     }));
 }
+
+// ---------- Bug: page jumped when switching device (frames collapsed until the image decoded) ----------
+for (const [width, sel] of [[390, '[data-form-button="tablet"]'], [1440, '[data-form-button="foldable"]'], [390, '[data-platform-button="android"]']]) {
+  test(`/ @${width}: carousel keeps its height while switching device (${sel})`, () =>
+    withPage({ path: '/', width }, async (page) => {
+      await toGallery(page);
+      await sleep(500);
+      const before = await page.$eval('#features .track', (t) => t.offsetHeight);
+      await page.evaluate(() => {
+        window.__min = Infinity;
+        const t0 = performance.now();
+        const rec = () => {
+          window.__min = Math.min(window.__min, document.querySelector('#features .track').offsetHeight);
+          if (performance.now() - t0 < 800) requestAnimationFrame(rec);
+        };
+        requestAnimationFrame(rec);
+      });
+      await page.click(`#features ${sel}`);
+      await sleep(1000);
+      const min = await page.evaluate(() => window.__min);
+      assert.ok(min >= before * 0.75, `track shrank from ${before}px to ${min}px`);
+    }));
+}

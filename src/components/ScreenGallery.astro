@@ -339,9 +339,16 @@ const forms = ['phone', 'tablet', 'foldable'] as const;
     font-size: 18px;
     max-width: 440px;
   }
-  .slide-visual {
-    display: flex;
-    justify-content: center;
+  /* The whole chain (visual → figure → frame) gets a definite width, so a frame's percentage width
+     resolves without waiting for its image to decode. Without it the slide grid's
+     justify-items: center makes this shrink-to-fit, frames collapse to their border for a frame
+     on device switch, and the page jumps. */
+  .slide-visual,
+  .slide-visual figure {
+    width: 100%;
+  }
+  .slide-visual figure > :global(*) {
+    margin-inline: auto;
   }
 
   /* Tablets and foldables: a plain rounded bezel, no notch. */
