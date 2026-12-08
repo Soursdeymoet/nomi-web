@@ -384,3 +384,19 @@ for (const path of PATHS) {
       assert.deepEqual(tall, []);
     }));
 }
+
+// ---------- Final review: inactive dots must meet 3:1 (they use full --ink-3, tested >= 4.5:1) ----------
+for (const scheme of SCHEMES) {
+  test(`/ ${scheme}: inactive carousel dots use the --ink-3 color`, () =>
+    withPage({ path: '/', width: 1440, scheme }, async (page) => {
+      const r = await page.evaluate(() => {
+        const probe = document.createElement('span');
+        probe.style.color = 'var(--ink-3)';
+        document.body.append(probe);
+        const ink3 = getComputedStyle(probe).color;
+        const dot = document.querySelector('#features [data-dot]:not([aria-current]) span');
+        return { ink3, dot: getComputedStyle(dot).backgroundColor };
+      });
+      assert.equal(r.dot, r.ink3);
+    }));
+}
