@@ -180,6 +180,10 @@ Khmer versions are drafts; flag them for native review in the hand-off.
 - Swap to the official App Store / Google Play badges as part of this work.
 - Features become one screen gallery with a small Phone / Tablet / Foldable switch; screens auto-advance
   in a loop instead of tabs, and a device switch continues with the next screen.
+- Footer option A "slim closing strip" (mock compared Now / A / B, owner picked A): no divider and no
+  separate background, so it reads as the end of the page; less space between the download panel and
+  it. Desktop: one row, Nomi mark + © on the left, legal links on the right. Phone: centered, links
+  on at most two rows with no link left alone on a row, © under them. Same footer on the legal pages.
 
 ## My calls (owner can override)
 

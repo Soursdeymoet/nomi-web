@@ -1,5 +1,6 @@
 ---
 import { site } from '../config/site';
+import mark from '../assets/brand/nomi-mark.svg?raw';
 import { useTranslations, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -22,56 +23,103 @@ const links = [
 const social = Object.entries(site.social).filter(([, url]) => url);
 ---
 
+<!-- A slim closing strip: same background as the page, no divider. Desktop: one row, mark + © left,
+     links right. Phones: centered, links balanced over two rows, © under them. -->
 <footer class="footer">
   <div class="container footer-inner">
-    <nav aria-label="Legal">
-      {links.map((l) => <a href={l.href}>{l.label}</a>)}
-    </nav>
-    {
-      social.length > 0 && (
-        <nav aria-label="Social">
-          {social.map(([name, url]) => (
-            <a href={url} rel="noopener" target="_blank">
-              {name[0].toUpperCase() + name.slice(1)}
-            </a>
-          ))}
-        </nav>
-      )
-    }
-    <p class="copy">© {year} {site.operator}. {t('footer.rights')}</p>
+    <div class="brand">
+      <span class="mark" set:html={mark} aria-hidden="true" />
+      <p class="copy">© {year} {site.operator}. {t('footer.rights')}</p>
+    </div>
+    <div class="navs">
+      <nav aria-label="Legal">
+        {links.map((l) => <a href={l.href}>{l.label}</a>)}
+      </nav>
+      {
+        social.length > 0 && (
+          <nav aria-label="Social">
+            {social.map(([name, url]) => (
+              <a href={url} rel="noopener" target="_blank">
+                {name[0].toUpperCase() + name.slice(1)}
+              </a>
+            ))}
+          </nav>
+        )
+      }
+    </div>
   </div>
 </footer>
 
 <style>
   .footer {
-    background: var(--surface-2);
-    border-top: 1px solid var(--line);
-    padding: 40px 0;
-    font-size: 15px;
+    padding: 8px 0 32px;
+    font-size: 14px;
     color: var(--ink-3);
   }
   .footer-inner {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
   }
-  nav {
+  /* On phones the links come first and the mark + © close the page. */
+  .brand {
+    order: 1;
     display: flex;
-    flex-wrap: wrap;
-    gap: 0 24px;
+    align-items: center;
+    gap: 10px;
+  }
+  .mark {
+    display: inline-flex;
+  }
+  .mark :global(svg) {
+    width: 22px;
+    height: 22px;
+  }
+  .copy {
+    margin: 0;
+  }
+  /* Inline links so text-wrap: balance splits them evenly instead of leaving one alone. */
+  nav {
+    text-wrap: balance;
   }
   a {
-    color: var(--ink-2);
-    text-decoration: none;
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    margin: 0 7px;
+    color: var(--ink-2);
+    text-decoration: none;
   }
   a:hover {
     color: var(--ink);
     text-decoration: underline;
   }
-  .copy {
-    margin: 0;
+  @media (min-width: 720px) {
+    .footer {
+      padding: 4px 0 28px;
+    }
+    .footer-inner {
+      flex-direction: row;
+      justify-content: space-between;
+      gap: 24px;
+      text-align: left;
+    }
+    .brand {
+      order: 0;
+    }
+    .navs {
+      display: flex;
+      gap: 0 20px;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 20px;
+    }
+    a {
+      margin: 0;
+    }
   }
 </style>

@@ -502,3 +502,56 @@ for (const path of PATHS) {
       assert.deepEqual(playing, { state: 'playing', chip: '0' });
     }));
 }
+
+// ---------- Footer: slim closing strip (owner picked option A) ----------
+const footerBox = (page) =>
+  page.evaluate(() => {
+    const f = document.querySelector('footer');
+    const cs = getComputedStyle(f);
+    const links = [...f.querySelectorAll('nav a')].map((a) => a.getBoundingClientRect());
+    // The © line together with the Nomi mark beside it.
+    const copy = f.querySelector('.copy').parentElement.getBoundingClientRect();
+    const tops = [...new Set(links.map((r) => Math.round(r.top)))];
+    const perRow = tops.map((t) => links.filter((r) => Math.round(r.top) === t).length);
+    const panel = document.querySelector('#download .panel')?.getBoundingClientRect();
+    const firstContent = Math.min(copy.top, ...links.map((r) => r.top));
+    return {
+      height: f.offsetHeight,
+      borderTop: cs.borderTopWidth,
+      bgSame: cs.backgroundColor === 'rgba(0, 0, 0, 0)' || cs.backgroundColor === getComputedStyle(document.body).backgroundColor,
+      rows: tops.length,
+      perRow,
+      copyMidY: copy.top + copy.height / 2,
+      linksMidY: links[0].top + links[0].height / 2,
+      linksCenter: (Math.min(...links.map((r) => r.left)) + Math.max(...links.map((r) => r.right))) / 2,
+      copyCenter: (copy.left + copy.right) / 2,
+      gap: panel ? firstContent - panel.bottom : null,
+      vw: innerWidth,
+    };
+  });
+
+for (const path of [...PATHS, '/privacy']) {
+  test(`${path} @1440: footer is one slim row with no divider or separate background`, () =>
+    withPage({ path, width: 1440 }, async (page) => {
+      const f = await footerBox(page);
+      assert.equal(f.borderTop, '0px');
+      assert.ok(f.bgSame, 'footer has its own background');
+      assert.ok(f.height <= 100, `footer ${f.height}px tall`);
+      assert.equal(f.rows, 1, 'links on one row');
+      assert.ok(Math.abs(f.copyMidY - f.linksMidY) <= 4, '© and links share the row');
+      if (f.gap !== null) assert.ok(f.gap <= 90, `${f.gap}px between the download panel and the footer`);
+    }));
+
+  for (const width of [320, 390]) {
+    test(`${path} @${width}: footer is centered, links on ≤2 rows, none alone`, () =>
+      withPage({ path, width }, async (page) => {
+        const f = await footerBox(page);
+        assert.equal(f.borderTop, '0px');
+        assert.ok(f.rows <= 2, `${f.rows} rows of links`);
+        assert.ok(f.perRow.every((n) => n >= 2), `links per row: ${f.perRow}`);
+        assert.ok(Math.abs(f.linksCenter - f.vw / 2) <= 4, 'links centered');
+        assert.ok(Math.abs(f.copyCenter - f.vw / 2) <= 4, 'mark + © centered');
+        assert.ok(f.height <= 170, `footer ${f.height}px tall`);
+      }));
+  }
+}
