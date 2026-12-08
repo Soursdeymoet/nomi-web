@@ -20,6 +20,7 @@ const otherLang = (Object.keys(languages) as Lang[]).find((l) => l !== lang)!;
       <span class="brand-name">Nomi</span>
     </a>
     <nav class="nav" aria-label="Main">
+      <span class="nav-pill" aria-hidden="true"></span>
       <a href={anchor('safety')}>{t('nav.safety')}</a>
       <a href={anchor('features')}>{t('nav.features')}</a>
       <a href={anchor('faq')}>{t('nav.faq')}</a>
@@ -32,6 +33,10 @@ const otherLang = (Object.keys(languages) as Lang[]).find((l) => l !== lang)!;
     </div>
   </div>
 </header>
+
+<script>
+  import '../scripts/header';
+</script>
 
 <style>
   .header {
@@ -50,6 +55,38 @@ const otherLang = (Object.keys(languages) as Lang[]).find((l) => l !== lang)!;
     gap: 24px;
     height: 64px;
   }
+
+  /* With JS (header.ts sets data-scrolled): see-through at the top of the page; once scrolled the
+     bar floats as a rounded capsule. The capsule is 12px wider than the content on each side and
+     padded by the same 12px, so the logo and buttons never move; the header stays 64px tall. */
+  :global(.js) .header {
+    height: 64px;
+    /* Padding, not the bar's margin: a child's top margin would collapse through the sticky
+       header and put the capsule flush against the top edge. */
+    padding: 5px 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+  :global(.js) .header-inner {
+    width: calc(100% - 24px);
+    max-width: calc(var(--max) - 24px);
+    height: 54px;
+    margin: 0 auto;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: transparent;
+    transition: background-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  :global(.js) .header[data-scrolled] .header-inner {
+    background: color-mix(in srgb, var(--card) 85%, transparent);
+    backdrop-filter: saturate(180%) blur(16px);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 12px 32px -16px rgb(212 42 87 / 0.35);
+  }
   .brand {
     display: flex;
     align-items: center;
@@ -65,9 +102,34 @@ const otherLang = (Object.keys(languages) as Lang[]).find((l) => l !== lang)!;
     height: 32px;
   }
   .nav {
+    position: relative;
     display: flex;
-    gap: 20px;
+    gap: 4px;
     margin-left: auto;
+  }
+  /* Slides to the link of the section being read (header.ts). */
+  .nav-pill {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 0;
+    height: 36px;
+    translate: 0 -50%;
+    border-radius: 999px;
+    background: var(--pink-soft);
+    opacity: 0;
+    transition:
+      left 0.35s cubic-bezier(0.3, 0.7, 0.3, 1),
+      width 0.35s cubic-bezier(0.3, 0.7, 0.3, 1),
+      opacity 0.25s ease;
+  }
+  .nav a {
+    position: relative;
+    padding: 0 12px;
+    transition: color 0.25s ease;
+  }
+  .nav a[aria-current] {
+    color: var(--pink-strong);
   }
   .nav a,
   .lang {
@@ -78,6 +140,8 @@ const otherLang = (Object.keys(languages) as Lang[]).find((l) => l !== lang)!;
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+  .lang {
     padding: 0 4px;
   }
   .nav a:hover,
@@ -100,8 +164,47 @@ const otherLang = (Object.keys(languages) as Lang[]).find((l) => l !== lang)!;
     padding: 0 18px;
     border-radius: 999px;
   }
+  .cta {
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
   .cta:hover {
     background: var(--pink-solid-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px -8px rgb(212 42 87 / 0.7);
+  }
+
+  /* The logo's two sparkle lines draw in on load; header.ts replays it on hover. */
+  @media (prefers-reduced-motion: no-preference) {
+    .brand-mark :global(svg g g path) {
+      stroke-dasharray: 100;
+      animation: sparkle 0.5s ease-out 0.3s both;
+    }
+    .brand-mark :global(svg g g path + path) {
+      animation-delay: 0.42s;
+    }
+  }
+  @keyframes sparkle {
+    from {
+      stroke-dashoffset: 100;
+      opacity: 0;
+    }
+    40% {
+      opacity: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .header-inner,
+    .nav-pill,
+    .nav a,
+    .cta {
+      transition: none;
+    }
+    .cta:hover {
+      transform: none;
+    }
   }
   @media (max-width: 720px) {
     .nav {

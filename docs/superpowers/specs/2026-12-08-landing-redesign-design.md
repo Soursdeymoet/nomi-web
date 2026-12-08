@@ -184,6 +184,11 @@ Khmer versions are drafts; flag them for native review in the hand-off.
   separate background, so it reads as the end of the page; less space between the download panel and
   it. Desktop: one row, Nomi mark + © on the left, legal links on the right. Phone: centered, links
   on at most two rows with no link left alone on a row, © under them. Same footer on the legal pages.
+- Header comes alive (mock approved, all three): see-through at the top with the hero glow under it,
+  a floating rounded capsule once scrolled (same 64px, nothing below moves); on desktop a soft pink
+  pill slides to the nav link of the section in view; the logo's sparkle lines draw in on load and on
+  hover; "Get the app" lifts slightly on hover. Reduced motion: end states, no animation. No JS: the
+  old solid bar.
 
 ## My calls (owner can override)
 

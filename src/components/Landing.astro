@@ -135,7 +135,9 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
   .hero {
     /* Soft blush glow from the top right into the cream page. */
     background: radial-gradient(120% 80% at 90% 0%, var(--blush) 0%, color-mix(in srgb, var(--blush) 35%, var(--surface)) 45%, var(--surface) 80%);
-    padding: 64px 0 0;
+    /* Starts under the sticky header (64px) so the glow shows through it at the top. */
+    margin-top: -64px;
+    padding: 128px 0 0;
     overflow-x: clip;
   }
   .hero-inner {
@@ -360,7 +362,7 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
       grid-template-columns: minmax(0, 1fr);
     }
     .hero {
-      padding-top: 32px;
+      padding-top: 96px;
     }
     .hero-inner {
       gap: 24px;

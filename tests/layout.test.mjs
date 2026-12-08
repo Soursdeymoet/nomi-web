@@ -555,3 +555,96 @@ for (const path of [...PATHS, '/privacy']) {
       }));
   }
 }
+
+// ---------- Header comes alive: blends in at the top, floats as a capsule once scrolled ----------
+const headerState = (page) =>
+  page.evaluate(() => {
+    const h = document.querySelector('.header');
+    const bar = h.querySelector('.header-inner');
+    const hs = getComputedStyle(h);
+    const bs = getComputedStyle(bar);
+    const clear = (c) => c === 'rgba(0, 0, 0, 0)' || c === 'transparent';
+    return {
+      height: h.offsetHeight,
+      headerClear: clear(hs.backgroundColor) && hs.boxShadow === 'none',
+      barClear: clear(bs.backgroundColor),
+      radius: parseFloat(bs.borderTopLeftRadius),
+      overflow: bar.scrollWidth > bar.clientWidth + 1,
+      pageOverflow: document.documentElement.scrollWidth > innerWidth,
+    };
+  });
+const settle = () => sleep(600);
+
+for (const [path, width] of [['/', 1440], ['/', 390], ['/km', 320], ['/privacy', 390]]) {
+  test(`${path} @${width}: header is see-through at the top and a floating capsule once scrolled`, () =>
+    withPage({ path, width }, async (page) => {
+      await settle();
+      const top = await headerState(page);
+      assert.ok(top.headerClear && top.barClear, 'no background or line at the top');
+      const below = await page.evaluate(() => document.querySelector('main').getBoundingClientRect().top + scrollY);
+      await page.evaluate(() => scrollTo(0, 400));
+      await settle();
+      const s = await headerState(page);
+      assert.ok(!s.barClear, 'capsule has a background');
+      assert.ok(s.radius >= 20, `capsule radius ${s.radius}px`);
+      assert.equal(s.height, top.height, 'header keeps its height, so nothing below moves');
+      assert.equal(await page.evaluate(() => document.querySelector('main').getBoundingClientRect().top + scrollY), below);
+      assert.ok(!s.overflow && !s.pageOverflow, 'capsule fits');
+      await page.evaluate(() => scrollTo(0, 0));
+      await settle();
+      assert.ok((await headerState(page)).barClear, 'back to see-through at the top');
+    }));
+}
+
+test('/ @390 no JS: header keeps a solid background so text never sits on content', () =>
+  withPage({ path: '/', width: 390, js: false }, async (page) => {
+    await page.evaluate(() => scrollTo(0, 800));
+    const s = await headerState(page);
+    assert.ok(!(s.headerClear && s.barClear));
+  }));
+
+for (const path of PATHS) {
+  test(`${path} @1440: a pink pill marks the nav link for the section in view`, () =>
+    withPage({ path, width: 1440 }, async (page) => {
+      const current = () =>
+        page.evaluate(() => {
+          const a = document.querySelector('.nav a[aria-current]');
+          const pill = document.querySelector('.nav-pill');
+          return {
+            id: a ? a.hash.slice(1) : null,
+            aligned: a ? Math.abs(a.getBoundingClientRect().left - pill.getBoundingClientRect().left) <= 2 : null,
+            pillShown: getComputedStyle(pill).opacity === '1',
+          };
+        });
+      await settle();
+      assert.deepEqual(await current(), { id: null, aligned: null, pillShown: false });
+      for (const id of ['features', 'safety', 'faq']) {
+        await page.evaluate((id) => {
+          document.documentElement.style.scrollBehavior = 'auto';
+          document.getElementById(id).scrollIntoView();
+        }, id);
+        await settle();
+        assert.deepEqual(await current(), { id, aligned: true, pillShown: true }, `at #${id}`);
+      }
+    }));
+}
+
+test('/ @1440: logo sparkle animates, but not with reduced motion', async () => {
+  const name = (reducedMotion) =>
+    withPage({ path: '/', width: 1440, reducedMotion }, (page) =>
+      page.$eval('.brand-mark svg g g path', (p) => getComputedStyle(p).animationName),
+    );
+  assert.notEqual(await name(false), 'none');
+  assert.equal(await name(true), 'none');
+});
+
+for (const width of [1440, 390]) {
+  test(`/ @${width}: hero glow runs under the see-through header; capsule floats clear of the top edge`, () =>
+    withPage({ path: '/', width }, async (page) => {
+      assert.ok(await page.$eval('.hero', (h) => h.getBoundingClientRect().top <= 0), 'hero starts under the header');
+      await page.evaluate(() => scrollTo(0, 400));
+      await settle();
+      const top = await page.$eval('.header-inner', (b) => b.getBoundingClientRect().top);
+      assert.ok(top >= 4, `capsule top at ${top}px`);
+    }));
+}
