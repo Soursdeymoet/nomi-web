@@ -102,8 +102,7 @@ for (const path of PATHS) {
     test(`${path} @${width}: badges same height, not stretched`, () =>
       withPage({ path, width }, async (page) => {
         const groups = await page.evaluate(() =>
-          // Compare the link boxes: Google's PNG carries transparent padding that CSS cancels with
-          // negative margins, so the visible badge is the link box, not the img box.
+          // Compare the link boxes: they are the visible badges.
           [...document.querySelectorAll('.badges')].map((g) =>
             [...g.querySelectorAll('a')].map((a) => {
               const img = a.querySelector('img');
@@ -646,5 +645,24 @@ for (const width of [1440, 390]) {
       await settle();
       const top = await page.$eval('.header-inner', (b) => b.getBoundingClientRect().top);
       assert.ok(top >= 4, `capsule top at ${top}px`);
+    }));
+}
+
+// The Play badge used to be cropped by the link box (negative margins + overflow hidden), which
+// shaved its grey outline. Its image must now fill its link exactly, uncropped.
+for (const path of PATHS) {
+  test(`${path}: Google Play badge image is not cropped`, () =>
+    withPage({ path, width: 1440 }, async (page) => {
+      const r = await page.$eval('.hero .badge-play', (a) => {
+        const img = a.querySelector('img');
+        const ra = a.getBoundingClientRect();
+        const ri = img.getBoundingClientRect();
+        return {
+          overflow: getComputedStyle(a).overflow,
+          sameBox: ['left', 'top', 'right', 'bottom'].every((k) => Math.abs(ra[k] - ri[k]) <= 0.5),
+          aspect: Math.abs(ri.width / ri.height - img.naturalWidth / img.naturalHeight) < 0.02,
+        };
+      });
+      assert.deepEqual(r, { overflow: 'visible', sameBox: true, aspect: true });
     }));
 }

@@ -24,7 +24,7 @@ const play = lang === 'km' ? playKm : playEn;
     <img src={appStore.src} width={120} height={40} alt={t('store.appStore.alt')} />
   </a>
   <a class="badge badge-play" href={site.playStoreUrl} rel="noopener">
-    <Image src={play} width={169} densities={[1, 2, 3]} alt={t('store.play.alt')} />
+    <Image src={play} width={161} densities={[1, 2, 3]} alt={t('store.play.alt')} />
   </a>
 </div>
 
@@ -49,18 +49,10 @@ const play = lang === 'km' ? playKm : playEn;
   .badge img {
     height: var(--badge-h);
     width: auto;
-    /* The global img max-width would squash the padded Google PNG inside its smaller link box. */
     max-width: none;
   }
-  /* Google's PNG is 646x250 with 41px of transparent padding on every side around a 168px-tall badge.
-     Scale it so the visible badge matches Apple's height, then cancel the padding. */
-  .badge-play {
-    overflow: hidden;
-  }
-  .badge-play img {
-    height: calc(var(--badge-h) * 250 / 168);
-    margin: calc(var(--badge-h) * -41 / 168);
-  }
+  /* Google's PNG is cropped to the badge itself (564x168, its transparent padding removed), so it
+     sits at the same height as Apple's with nothing clipped. */
   @media (min-width: 720px) {
     .badges {
       --badge-h: 48px;
