@@ -189,46 +189,86 @@ for (const [width, cols] of [[390, 1], [768, 2], [1440, 3]]) {
     }));
 }
 
-// ---------- Task 6: screen gallery ----------
-const visibleIn = (sel) => `[...document.querySelectorAll('${sel}')].filter((el) => {
-  const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0;
-}).length`;
+// ---------- Task 6/6c: screen gallery (auto-advancing carousel) ----------
+const KEYS = ['discover', 'lookingFor', 'chat', 'profile', 'privacy'];
+const current = (page) => page.$eval('[data-gallery]', (el) => ({ index: Number(el.dataset.current), device: el.dataset.activeDevice }));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const toGallery = (page) => page.$eval('#features', (el) => el.scrollIntoView());
+// Visible image inside the carousel window (not just display:block, but inside the clipping viewport).
+const shownImages = (page) =>
+  page.evaluate(() => {
+    const win = document.querySelector('#features .viewport').getBoundingClientRect();
+    return [...document.querySelectorAll('#features figure img')]
+      .filter((img) => {
+        const r = img.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && r.left >= win.left - 1 && r.right <= win.right + 1;
+      })
+      .map((img) => img.closest('[data-key]').dataset.key + ':' + img.closest('figure').dataset.device);
+  });
 
 for (const path of PATHS) {
   for (const width of [390, 1440]) {
-    test(`${path} @${width}: gallery shows one panel and one image`, () =>
+    test(`${path} @${width}: carousel shows exactly one screen`, () =>
       withPage({ path, width }, async (page) => {
-        await page.$eval('#features', (el) => el.scrollIntoView());
-        const r = await page.evaluate(`({ panels: ${visibleIn('#features [role=tabpanel]')}, imgs: ${visibleIn('#features figure img')} })`);
-        assert.deepEqual(r, { panels: 1, imgs: 1 });
-      }));
-
-    test(`${path} @${width}: clicking the Chat tab shows the chat panel`, () =>
-      withPage({ path, width }, async (page) => {
-        await page.click('#tab-chat');
-        const r = await page.evaluate(() => ({
-          selected: document.querySelector('#tab-chat').getAttribute('aria-selected'),
-          hidden: document.querySelector('#panel-chat').hidden,
-        }));
-        assert.deepEqual(r, { selected: 'true', hidden: false });
+        await toGallery(page);
+        await sleep(300);
+        assert.deepEqual(await shownImages(page), ['discover:phone']);
       }));
   }
 
-  test(`${path}: ArrowRight moves from the first tab to the second`, () =>
+  test(`${path}: advances by itself and loops from privacy back to nearby`, () =>
     withPage({ path, width: 1440 }, async (page) => {
-      await page.focus('#features [role=tab]');
-      await page.keyboard.press('ArrowRight');
-      const r = await page.evaluate(() => {
-        const tabs = [...document.querySelectorAll('#features [role=tab]')];
-        return { focus: tabs.indexOf(document.activeElement), selected: tabs[1].getAttribute('aria-selected') };
-      });
-      assert.deepEqual(r, { focus: 1, selected: 'true' });
+      await toGallery(page);
+      await page.mouse.move(0, 0);
+      await sleep(4700);
+      assert.equal((await current(page)).index, 1, 'advanced to Looking for');
+      await page.click('#features [data-dot="4"]');
+      await page.mouse.move(0, 0);
+      assert.equal((await current(page)).index, 4);
+      await sleep(4700);
+      assert.equal((await current(page)).index, 0, 'looped to Nearby');
+      await sleep(900);
+      assert.deepEqual(await shownImages(page), ['discover:phone']);
+    }));
+
+  test(`${path}: switching device moves to the next screen on that device`, () =>
+    withPage({ path, width: 1440 }, async (page) => {
+      await toGallery(page);
+      await page.click('#features [data-dot="1"]');
+      await page.click('#features [data-device-button="foldable"]');
+      await page.mouse.move(0, 0);
+      assert.deepEqual(await current(page), { index: 2, device: 'foldable' });
+      await page.waitForFunction(() => {
+        const img = document.querySelector('#features [data-key="chat"] figure[data-device="foldable"] img');
+        return img && img.complete && img.naturalWidth > 0;
+      }, { timeout: 5000 });
+      await sleep(900);
+      assert.deepEqual(await shownImages(page), ['chat:foldable']);
+    }));
+
+  test(`${path}: pause stops the carousel`, () =>
+    withPage({ path, width: 1440 }, async (page) => {
+      await toGallery(page);
+      await page.click('#features [data-pause]');
+      await page.mouse.move(0, 0);
+      const before = (await current(page)).index;
+      await sleep(4700);
+      assert.equal((await current(page)).index, before);
+      assert.equal(await page.$eval('#features [data-pause]', (b) => b.getAttribute('aria-pressed')), 'true');
+    }));
+
+  test(`${path} reduced motion: no autoplay`, () =>
+    withPage({ path, width: 1440, reducedMotion: true }, async (page) => {
+      await toGallery(page);
+      await page.mouse.move(0, 0);
+      await sleep(4700);
+      assert.equal((await current(page)).index, 0);
     }));
 
   test(`${path}: tablet images load only after choosing Tablet`, () =>
     withPage({ path, width: 1440 }, async (page) => {
-      await page.$eval('#features', (el) => el.scrollIntoView());
-      await new Promise((r) => setTimeout(r, 300));
+      await toGallery(page);
+      await sleep(300);
       // Built filenames are hashed, so match on the tablet images' own URLs.
       const tabletUrls = () =>
         page.evaluate(() => {
@@ -242,16 +282,20 @@ for (const path of PATHS) {
       assert.equal(await tabletUrls(), 0, 'tablet image requested early');
       await page.click('#features [data-device-button="tablet"]');
       await page.waitForFunction(() => {
-        const img = document.querySelector('#features [role=tabpanel]:not([hidden]) figure[data-device="tablet"] img');
-        return img && img.complete && img.naturalWidth > 0 && img.getBoundingClientRect().height > 0;
+        const i = document.querySelector('[data-gallery]').dataset.current;
+        const img = document.querySelectorAll('#features [data-key]')[i].querySelector('figure[data-device="tablet"] img');
+        return img && img.complete && img.naturalWidth > 0;
       }, { timeout: 5000 });
       assert.ok((await tabletUrls()) > 0);
     }));
 
-  test(`${path} @390 no JS: all five screens listed, no tabs`, () =>
+  test(`${path} @390 no JS: all five screens listed, no controls`, () =>
     withPage({ path, width: 390, js: false }, async (page) => {
-      const r = await page.evaluate(`({ panels: ${visibleIn('#features [role=tabpanel]')}, tabs: ${visibleIn('#features [role=tab]')} })`);
-      assert.deepEqual(r, { panels: 5, tabs: 0 });
+      const r = await page.evaluate(() => {
+        const vis = (s) => [...document.querySelectorAll(s)].filter((el) => el.getBoundingClientRect().height > 0).length;
+        return { slides: vis('#features [data-key]'), controls: vis('#features .controls') };
+      });
+      assert.deepEqual(r, { slides: 5, controls: 0 });
     }));
 }
 

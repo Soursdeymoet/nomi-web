@@ -41,71 +41,74 @@ const devices = ['phone', 'tablet', 'foldable'] as const;
 const label = (k: string) => t(k as UiKey);
 ---
 
-<section id="features" class="section gallery" data-gallery data-active-device="phone">
+<section id="features" class="section gallery" data-gallery data-active-device="phone" data-current="0">
   <div class="container">
-    <h2 class="section-title">{t('features.title')}</h2>
+    <h2 class="section-title" data-reveal>{t('features.title')}</h2>
 
-    <div class="controls">
-      <div class="tabs" role="tablist" aria-label={t('features.title')}>
-        {
-          screens.map((s, i) => (
-            <button
-              type="button"
-              role="tab"
-              id={`tab-${s.key}`}
-              aria-controls={`panel-${s.key}`}
-              aria-selected={i === 0 ? 'true' : 'false'}
-              tabindex={i === 0 ? 0 : -1}
-            >
-              {label(`gallery.tab.${s.key}`)}
-            </button>
-          ))
-        }
+    <div class="carousel" role="region" aria-roledescription="carousel" aria-label={t('features.title')}>
+      <div class="controls">
+        <div class="devices" role="group" aria-label={t('gallery.device.label')}>
+          {
+            devices.map((d, i) => (
+              <button type="button" data-device-button={d} aria-pressed={i === 0 ? 'true' : 'false'}>
+                {label(`gallery.device.${d}`)}
+              </button>
+            ))
+          }
+        </div>
       </div>
-      <div class="devices" role="group" aria-label={t('gallery.device.label')}>
-        {
-          devices.map((d, i) => (
-            <button type="button" data-device-button={d} aria-pressed={i === 0 ? 'true' : 'false'}>
-              {label(`gallery.device.${d}`)}
-            </button>
-          ))
-        }
-      </div>
-    </div>
 
-    <div class="panels">
-      {
-        screens.map((s, i) => (
-          <div
-            role="tabpanel"
-            id={`panel-${s.key}`}
-            aria-labelledby={`tab-${s.key}`}
-            tabindex="0"
-            class="panel"
-            data-active={i === 0 ? '' : undefined}
-          >
-            <div class="panel-copy">
-              <h3>{label(`features.${s.key}.title`)}</h3>
-              <p>{label(`features.${s.key}.body`)}</p>
-            </div>
-            <div class="panel-visual">
-              <figure data-device="phone">
-                <PhoneFrame src={s.phone} alt={t(s.alt)} width={260} />
-              </figure>
-              <figure data-device="tablet">
-                <div class="frame frame-tablet">
-                  <Image src={s.tablet} alt={t(s.alt)} width={420} densities={[1, 2]} loading="lazy" />
+      <div class="viewport">
+        <div class="track" aria-live="off">
+          {
+            screens.map((s, i) => (
+              <div class="slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${screens.length}`} data-key={s.key}>
+                <div class="slide-copy">
+                  <p class="slide-label">{label(`gallery.tab.${s.key}`)}</p>
+                  <h3>{label(`features.${s.key}.title`)}</h3>
+                  <p>{label(`features.${s.key}.body`)}</p>
                 </div>
-              </figure>
-              <figure data-device="foldable">
-                <div class="frame frame-foldable">
-                  <Image src={s.foldable} alt={t(s.alt)} width={380} densities={[1, 2]} loading="lazy" />
+                <div class="slide-visual">
+                  <figure data-device="phone">
+                    <PhoneFrame src={s.phone} alt={t(s.alt)} width={260} />
+                  </figure>
+                  <figure data-device="tablet">
+                    <div class="frame frame-tablet">
+                      <Image src={s.tablet} alt={t(s.alt)} width={420} densities={[1, 2]} loading="lazy" />
+                    </div>
+                  </figure>
+                  <figure data-device="foldable">
+                    <div class="frame frame-foldable">
+                      <Image src={s.foldable} alt={t(s.alt)} width={380} densities={[1, 2]} loading="lazy" />
+                    </div>
+                  </figure>
                 </div>
-              </figure>
-            </div>
-          </div>
-        ))
-      }
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="controls dots-row">
+        <div class="dots">
+          {
+            screens.map((s, i) => (
+              <button
+                type="button"
+                data-dot={i}
+                aria-label={`${t('gallery.goTo')}: ${label(`gallery.tab.${s.key}`)}`}
+                aria-current={i === 0 ? 'true' : undefined}
+              >
+                <span />
+              </button>
+            ))
+          }
+        </div>
+        <button type="button" class="pause" data-pause aria-pressed="false" data-label-pause={t('gallery.pause')} data-label-play={t('gallery.play')} aria-label={t('gallery.pause')}>
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z" /></svg>
+        </button>
+      </div>
     </div>
   </div>
 </section>
@@ -127,7 +130,7 @@ const label = (k: string) => t(k as UiKey);
   .controls {
     display: none;
   }
-  .panel {
+  .slide {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
@@ -139,16 +142,39 @@ const label = (k: string) => t(k as UiKey);
     display: none;
   }
 
-  /* ---- With JS: tabs, one panel, one device at a time. ---- */
+  /* ---- With JS: one slide at a time, sliding sideways, one device at a time. ---- */
   :global(.js) .controls {
     display: flex;
-    flex-direction: column;
+    justify-content: center;
     align-items: center;
     gap: 12px;
-    margin-top: 32px;
   }
-  :global(.js) .panel:not([data-active]) {
-    display: none;
+  :global(.js) .dots-row {
+    margin-top: -40px;
+  }
+  :global(.js) .controls:first-child {
+    margin-top: 28px;
+  }
+  :global(.js) .viewport {
+    overflow: hidden;
+    /* Room for the device shadows inside the clipped window. */
+    padding: 8px 4px 72px;
+    margin: 0 -4px;
+  }
+  :global(.js) .track {
+    display: flex;
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :global(.js) .slide {
+    flex: 0 0 100%;
+    margin-top: 24px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    text-align: start;
+    gap: 48px;
+    /* Full-width slides (so translateX(-100%) lands exactly), content centered within 920px. */
+    padding-inline: max(0px, calc((100% - 920px) / 2));
   }
   :global(.js) .gallery figure {
     display: none;
@@ -159,81 +185,100 @@ const label = (k: string) => t(k as UiKey);
     display: block;
   }
 
-  .tabs {
-    display: flex;
-    gap: 6px;
-    padding: 6px;
-    border-radius: 999px;
-    background: var(--card);
-    box-shadow: var(--shadow-soft);
-    max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .tabs button,
-  .devices button {
-    font: inherit;
-    cursor: pointer;
-    border: 0;
-    border-radius: 999px;
-    min-height: 44px;
-    white-space: nowrap;
-    transition: background-color 0.15s ease, color 0.15s ease;
-  }
-  .tabs button {
-    padding: 0 18px;
-    font-weight: 600;
-    font-size: 15px;
-    color: var(--ink-2);
-    background: transparent;
-  }
-  .tabs button:hover {
-    color: var(--ink);
-  }
-  .tabs button[aria-selected='true'] {
-    background: var(--pink-solid);
-    color: #fff;
-  }
   .devices {
     display: flex;
     gap: 4px;
+    padding: 5px;
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: var(--shadow-soft);
   }
-  .devices button {
-    padding: 0 14px;
-    font-size: 14px;
-    color: var(--ink-3);
+  .devices button,
+  .pause,
+  .dots button {
+    font: inherit;
+    cursor: pointer;
+    border: 0;
     background: transparent;
   }
-  .devices button[aria-pressed='true'] {
-    color: var(--pink-strong);
-    background: var(--pink-soft);
+  .devices button {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font-size: 15px;
     font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .devices button[aria-pressed='true'] {
+    background: var(--pink-solid);
+    color: #fff;
   }
 
-  :global(.js) .panel {
-    margin-top: 40px;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    justify-items: start;
-    text-align: start;
-    gap: 48px;
-    max-width: 920px;
-    margin-inline: auto;
+  .dots {
+    display: flex;
   }
-  .panel:focus-visible {
-    border-radius: var(--radius);
+  /* 44px tap area around a small dot. */
+  .dots button {
+    width: 32px;
+    height: 44px;
+    display: grid;
+    place-items: center;
   }
-  .panel-copy h3 {
+  .dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink-3) 45%, transparent);
+    transition: width 0.3s ease, background-color 0.3s ease;
+  }
+  .dots button[aria-current='true'] span {
+    width: 22px;
+    background: var(--pink);
+  }
+  .pause {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--ink-2);
+    background: var(--card);
+    box-shadow: var(--shadow-soft);
+  }
+  .pause svg {
+    width: 18px;
+    height: 18px;
+  }
+  .icon-play,
+  .pause[aria-pressed='true'] .icon-pause {
+    display: none;
+  }
+  .pause[aria-pressed='true'] .icon-play {
+    display: block;
+  }
+
+  .slide-label {
+    display: inline-block;
+    margin: 0 0 10px;
+    padding: 2px 12px;
+    border-radius: 999px;
+    background: var(--pink-soft);
+    color: var(--pink-strong);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .slide-copy h3 {
     font-size: clamp(24px, 3vw, 32px);
   }
-  .panel-copy p {
+  .slide-copy p:last-child {
     color: var(--ink-2);
     font-size: 18px;
     max-width: 440px;
   }
-  .panel-visual {
+  .slide-visual {
     justify-self: center;
-    min-height: 0;
   }
 
   /* Tablet and foldable: a plain rounded bezel, no notch. */
@@ -256,24 +301,19 @@ const label = (k: string) => t(k as UiKey);
     width: min(380px, 100%);
   }
 
-  @media (max-width: 560px) {
-    .tabs button {
-      padding: 0 14px;
-    }
-  }
   @media (max-width: 860px) {
-    :global(.js) .panel {
+    :global(.js) .slide {
       grid-template-columns: minmax(0, 1fr);
       gap: 20px;
       text-align: center;
       justify-items: center;
-      margin-top: 28px;
+      padding-inline: 0;
     }
-    .panel-copy p {
+    .slide-copy p:last-child {
       font-size: 16px;
       margin-inline: auto;
     }
-    .panel-visual :global(.phone) {
+    .slide-visual :global(.phone) {
       --pw: min(220px, 62vw);
     }
     .frame-tablet {
@@ -284,8 +324,9 @@ const label = (k: string) => t(k as UiKey);
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tabs button,
-    .devices button {
+    :global(.js) .track,
+    .devices button,
+    .dots span {
       transition: none;
     }
   }

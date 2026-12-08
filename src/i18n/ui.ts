@@ -63,6 +63,9 @@ const en = {
   'gallery.device.phone': 'Phone',
   'gallery.device.tablet': 'Tablet',
   'gallery.device.foldable': 'Foldable',
+  'gallery.pause': 'Pause slideshow',
+  'gallery.play': 'Play slideshow',
+  'gallery.goTo': 'Show',
 
   'safety.title': 'Your privacy stays in your hands',
   'safety.subtitle': 'Nomi is built so you decide who sees you and who can reach you.',
@@ -168,6 +171,9 @@ const km: Record<keyof typeof en, string> = {
   'gallery.device.phone': 'ទូរសព្ទ',
   'gallery.device.tablet': 'ថេប្លេត',
   'gallery.device.foldable': 'ទូរសព្ទបត់',
+  'gallery.pause': 'ផ្អាកការបង្ហាញ',
+  'gallery.play': 'បន្តការបង្ហាញ',
+  'gallery.goTo': 'បង្ហាញ',
 
   'safety.title': 'ឯកជនភាពរបស់អ្នក ស្ថិតក្នុងដៃអ្នក',
   'safety.subtitle': 'Nomi ត្រូវបានបង្កើតឡើង ដើម្បីឱ្យអ្នកសម្រេចថាអ្នកណាឃើញអ្នក និងអ្នកណាអាចទាក់ទងអ្នកបាន។',

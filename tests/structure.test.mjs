@@ -79,18 +79,22 @@ for (const [lang, file] of Object.entries(pages)) {
   });
 }
 
-// ---------- Task 6: screen gallery ----------
+// ---------- Task 6/6c: screen gallery (auto-advancing carousel) ----------
 for (const [lang, file] of Object.entries(pages)) {
   const features = () => readDist(file).match(/<section[^>]*id="features"[\s\S]*?<\/section>/)?.[0] ?? '';
-  test(`${lang}: gallery has 5 tabs, 5 panels, 15 device figures`, () => {
+  test(`${lang}: gallery has 5 slides and 15 device figures, no tabs`, () => {
     const f = features();
-    assert.equal((f.match(/role="tab"/g) ?? []).length, 5);
-    assert.equal((f.match(/role="tabpanel"/g) ?? []).length, 5);
+    assert.match(f, /aria-roledescription="carousel"/);
+    assert.equal((f.match(/aria-roledescription="slide"/g) ?? []).length, 5);
     assert.equal((f.match(/<figure[^>]*data-device="(phone|tablet|foldable)"/g) ?? []).length, 15);
+    assert.doesNotMatch(f, /role="tab"/);
   });
-  test(`${lang}: gallery device switch has 3 toggle buttons`, () => {
-    const group = features().match(/<div[^>]*role="group"[\s\S]*?<\/div>/)?.[0] ?? '';
+  test(`${lang}: gallery has a device switch, a pause button and five dots`, () => {
+    const f = features();
+    const group = f.match(/<div[^>]*role="group"[^>]*class="devices"[\s\S]*?<\/div>|<div[^>]*class="devices"[^>]*role="group"[\s\S]*?<\/div>/)?.[0] ?? '';
     assert.equal((group.match(/aria-pressed=/g) ?? []).length, 3);
+    assert.match(f, /<button[^>]*data-pause/);
+    assert.equal((f.match(/<button[^>]*data-dot=/g) ?? []).length, 5);
   });
   test(`${lang}: old alternating feature articles are gone`, () => {
     assert.doesNotMatch(readDist(file), /<article[^>]*class="feature/);
