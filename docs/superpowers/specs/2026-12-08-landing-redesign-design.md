@@ -99,8 +99,18 @@ The owner picked approach 1.
    screenshot may sit beside the cards on desktop and be dropped on phones.
 4. **How it works.** The three existing steps with pink numbered circles. Row on desktop, stacked on
    phones.
-5. **Features** (`#features`). The four existing features alternating copy and phone frame on
-   desktop; on phones each is a stacked card: title, body, then a cropped phone screenshot.
+5. **Features as a screen gallery** (`#features`). Changed by the owner on 2026-12-08 (replaces the
+   four alternating phone sections, which repeated a screenshot on every scroll):
+   - Main tabs pick a **screen**: Nearby, Looking for, Chat, Profile, Privacy. The feature title and
+     text beside the device change with the tab (existing `features.*` copy; Privacy gets new keys).
+   - A small secondary switch picks the **device**: Phone, Tablet, Foldable. Phone = the iPhone set in
+     `src/assets/screens/`; Tablet = the iPad set; Foldable = the iPhone Duo folded set (the only
+     foldable set with all five screens). Sources: `../design/screenshots/{ipad,duo-outer}/`.
+   - Only the visible device/screen image loads; others load when chosen.
+   - Without JS: no tabs or switch; the five screens show as a simple stacked list (text + phone
+     screenshot), so nothing is lost.
+   - Accessible tabs: `role="tablist"`/`tab`/`tabpanel`, arrow-key navigation, 44px targets; the
+     device switch is a group of toggle buttons with `aria-pressed`.
 6. **FAQ** (`#faq`). The existing `<details>` list, restyled as soft rounded rows with comfortable
    padding and a +/− indicator.
 7. **Download** (`#download`). Rounded pink panel with `cta.title`, `cta.subtitle` and the official
@@ -154,6 +164,7 @@ Khmer versions are drafts; flag them for native review in the hand-off.
   order.
 - Approach 1: restyle in place.
 - Swap to the official App Store / Google Play badges as part of this work.
+- Features become one screen gallery: screens as main tabs, a small Phone / Tablet / Foldable switch.
 
 ## My calls (owner can override)
 

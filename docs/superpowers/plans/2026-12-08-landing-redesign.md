@@ -51,6 +51,7 @@
 | `src/components/HeroVisual.astro` | create: two tilted phones + two bubbles |
 | `src/components/Landing.astro` | new hero, new order, restyled sections |
 | `src/scripts/reveal.ts` | create: motion entry |
+| `src/components/ScreenGallery.astro`, `src/scripts/gallery.ts` | create: screen tabs + device switch (Task 6) |
 | `src/components/Footer.astro` | restyle only |
 | `README.md` | note tests, badges, review-needed Khmer |
 
@@ -163,24 +164,45 @@
 
 ---
 
-### Task 6: How it works, features, FAQ, download panel, footer
+### Task 6: Screen gallery (replaces the features section)
+
+Added 2026-12-08 at the owner's request; see spec "Features as a screen gallery".
+
+**Files:**
+- Create: `src/components/ScreenGallery.astro`, `src/scripts/gallery.ts`, `src/assets/screens/tablet/*.png` (from `../design/screenshots/ipad/`), `src/assets/screens/foldable/*.png` (from `../design/screenshots/duo-outer/`) — five screens each: discovery, looking-for, chat, profile, privacy
+- Modify: `src/components/Landing.astro` (features block → `<ScreenGallery lang={lang} />`), `src/i18n/ui.ts`
+- Test: `tests/structure.test.mjs`, `tests/layout.test.mjs`
+
+**Interfaces:**
+- New keys (en/km): `gallery.title`, `gallery.tab.discover|lookingFor|chat|profile|privacy`, `gallery.device.label`, `gallery.device.phone|tablet|foldable`, `features.privacy.title`, `features.privacy.body`.
+- Markup: `<section id="features" class="section gallery" data-gallery>`; `<div role="tablist">` of five `<button role="tab" aria-controls="panel-<key>" id="tab-<key>">`; five `<div role="tabpanel" id="panel-<key>" aria-labelledby="tab-<key>">` each with `<h3>`, `<p>` and three `<figure data-device="phone|tablet|foldable">` images (`loading="lazy"` except the first phone image); device switch `<div role="group" aria-label>` of three `<button aria-pressed>`.
+- `gallery.ts`: adds `gallery-ready` to `[data-gallery]`; tab click/arrow keys set `aria-selected`, `tabindex`, `hidden` on panels; device buttons set `aria-pressed` and `data-active-device` on the section. CSS shows only `figure[data-device=<active>]` inside the selected panel when `.gallery-ready`; before that, panels are stacked and only phone figures show.
+
+- [ ] **Step 1: Failing structure tests**: `#features` has 5 `role="tab"`, 5 `role="tabpanel"`, 15 `<figure data-device=`; device group with 3 `aria-pressed` buttons; the old `article class="feature` markup is gone.
+- [ ] **Step 2: Failing layout tests** (390 and 1440, `/` and `/km`): with JS, exactly one visible panel and one visible image in `#features`; clicking tab "chat" shows the chat panel; pressing ArrowRight on the focused first tab moves focus and selection to the second; clicking "Tablet" shows the tablet image, and before that click no tablet image has been requested (`performance.getEntriesByType('resource')` has no `tablet` URL); with JS off, five panels are visible and no tab buttons are visible.
+- [ ] **Step 3: Run**: FAIL.
+- [ ] **Step 4: Copy assets, add keys, build `ScreenGallery.astro` + `gallery.ts`, swap it into `Landing.astro`.** Tablet/foldable images framed by a simple rounded device frame (no notch), sized so the gallery block fits one phone screen at 390px.
+- [ ] **Step 5: Run all tests + `astro check`**: PASS.
+- [ ] **Step 6: Commit** `"Replace features with a screen gallery"`.
+
+---
+
+### Task 6b: How it works, FAQ, download panel, footer
 
 **Files:**
 - Modify: `src/components/Landing.astro`, `src/components/Footer.astro`
-- Test: `tests/structure.test.mjs`, `tests/layout.test.mjs`, `tests/contrast.test.mjs`
+- Test: `tests/layout.test.mjs`, `tests/contrast.test.mjs`
 
 **Interfaces:**
 - How: `<ol class="steps">` with pink numbered circles (`--pink-solid`, white number). Row from 768px, stacked below.
-- Features: unchanged data; each `article.feature` is a card on phones (title, body, phone below), alternating two-column from 860px.
 - FAQ: existing `<details>`; each a rounded `--card` row, padding ≥ 16px, `+`/`−` indicator via `summary::after` swapping on `[open]`.
 - Download: `<section id="download">` with an inner rounded `--pink-solid` panel, white `h2`/`p`, `<StoreBadges>`.
 
-- [ ] **Step 1: Failing contrast test**: `#ffffff on pink-solid ≥ 4.5` already exists; add `panel text` = white on the panel color if the panel uses any other value (it must not).
-- [ ] **Step 2: Failing layout tests**: at 390px, every `details summary` is ≥ 44px tall and its text is ≥ 16px from the row's left edge; `.steps li` are stacked (same `left`) at 390 and in a row (distinct `left`) at 1024.
-- [ ] **Step 3: Run**: FAIL.
-- [ ] **Step 4: Implement the four sections and footer restyle** (footer: `--surface-2`, warm divider, existing links unchanged).
-- [ ] **Step 5: Run all tests + `astro check`**; also open `/privacy` and `/support` at 390px and confirm header/footer render (add `/privacy` to the layout test's overflow check).
-- [ ] **Step 6: Commit** `"Restyle how-it-works, features, FAQ, download and footer"`.
+- [ ] **Step 1: Failing layout tests**: at 390px, every `details summary` is ≥ 44px tall and its text starts ≥ 16px from the row's left edge; `.steps li` stacked (same `left`) at 390 and in a row (distinct `left`) at 1024; `#download` panel background is the `--pink-solid` color.
+- [ ] **Step 2: Run**: FAIL.
+- [ ] **Step 3: Implement** the three sections and footer restyle (footer: `--surface-2`, warm divider, existing links unchanged).
+- [ ] **Step 4: Run all tests + `astro check`**; `/privacy` is in the overflow check already.
+- [ ] **Step 5: Commit** `"Restyle how-it-works, FAQ, download and footer"`.
 
 ---
 
