@@ -142,3 +142,21 @@ test('landing JS is at most 10 KB gzipped', () => {
   const total = [...files].reduce((n, f) => n + gzipSync(readFileSync(path.join(root, 'dist', f))).length, 0);
   assert.ok(total <= 10 * 1024, `${total} bytes gzipped across ${[...files].join(', ')}`);
 });
+
+// Astro's HTML compression drops a line break that sits between a word and a link, gluing them
+// together ("See ourChild safety standards"). Every built page must keep the space.
+test('no word is glued to the start of a link on any page', () => {
+  const pages = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith('.html')) pages.push(p);
+    }
+  };
+  walk(path.join(root, 'dist'));
+  const glued = pages.flatMap((p) =>
+    [...readFileSync(p, 'utf8').matchAll(/[\p{L}\p{N},;:]<a\s[^>]*>[^<]{0,30}/gu)].map((m) => `${path.relative(root, p)}: ${m[0]}`),
+  );
+  assert.deepEqual(glued, []);
+});
