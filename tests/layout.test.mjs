@@ -461,3 +461,44 @@ for (const [width, sel] of [[390, '[data-form-button="tablet"]'], [1440, '[data-
       assert.ok(min >= before * 0.75, `track shrank from ${before}px to ${min}px`);
     }));
 }
+
+// ---------- Autoplay timing and a visible hover pause ----------
+for (const path of PATHS) {
+  test(`${path}: advances after about 3 seconds`, () =>
+    withPage({ path, width: 1440 }, async (page) => {
+      await toGallery(page);
+      await page.mouse.move(0, 0);
+      await sleep(3500);
+      assert.equal((await current(page)).index, 1);
+    }));
+
+  test(`${path}: hovering pauses it, shows "Paused" and freezes the dot's progress; leaving resumes`, () =>
+    withPage({ path, width: 1440 }, async (page) => {
+      await toGallery(page);
+      await page.mouse.move(0, 0);
+      await sleep(1500); // part way through the first countdown
+      const box = await page.$eval('#features .viewport', (el) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      });
+      await page.mouse.move(box.x, box.y);
+      await sleep(200);
+      const paused = await page.evaluate(() => ({
+        state: document.querySelector('[data-gallery]').dataset.state,
+        chip: getComputedStyle(document.querySelector('#features .hover-note')).opacity,
+        fill: getComputedStyle(document.querySelector('#features [data-dot][aria-current] .fill')).animationPlayState,
+      }));
+      assert.deepEqual(paused, { state: 'hover', chip: '1', fill: 'paused' });
+      await sleep(3000);
+      assert.equal((await current(page)).index, 0, 'no advance while hovered');
+      await page.mouse.move(0, 0);
+      // About 1.5s of the countdown was left: it should resume, not restart from 3s.
+      await sleep(2000);
+      assert.equal((await current(page)).index, 1, 'resumed with the remaining time');
+      const playing = await page.evaluate(() => ({
+        state: document.querySelector('[data-gallery]').dataset.state,
+        chip: getComputedStyle(document.querySelector('#features .hover-note')).opacity,
+      }));
+      assert.deepEqual(playing, { state: 'playing', chip: '0' });
+    }));
+}

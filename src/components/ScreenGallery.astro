@@ -124,7 +124,9 @@ const forms = ['phone', 'tablet', 'foldable'] as const;
                 aria-label={`${t('gallery.goTo')}: ${label(`gallery.tab.${s.key}`)}`}
                 aria-current={i === 0 ? 'true' : undefined}
               >
-                <span />
+                <span>
+                  <span class="fill" />
+                </span>
               </button>
             ))
           }
@@ -133,6 +135,9 @@ const forms = ['phone', 'tablet', 'foldable'] as const;
           <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
           <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z" /></svg>
         </button>
+        <!-- Shown while hover or keyboard focus holds the slideshow; screen readers hear the
+             change through the track's aria-live instead. -->
+        <span class="hover-note" aria-hidden="true">{t('gallery.paused')}</span>
       </div>
     </div>
   </div>
@@ -181,6 +186,29 @@ const forms = ['phone', 'tablet', 'foldable'] as const;
   }
   :global(.js) .dots-row {
     margin-top: 8px;
+    position: relative;
+  }
+  .hover-note {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 50%;
+    transform: translate(-50%, -4px);
+    padding: 2px 12px;
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: var(--shadow-soft);
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  [data-state='hover'] .hover-note,
+  [data-state='focus'] .hover-note {
+    opacity: 1;
+    transform: translate(-50%, 0);
   }
   :global(.js) .stage {
     display: grid;
@@ -286,16 +314,41 @@ const forms = ['phone', 'tablet', 'foldable'] as const;
     display: grid;
     place-items: center;
   }
-  .dots span {
+  .dots button > span {
     width: 8px;
     height: 8px;
     border-radius: 999px;
     background: var(--ink-3);
-    transition: width 0.3s ease, background-color 0.3s ease;
+    overflow: hidden;
+    transition: width 0.3s ease;
   }
-  .dots button[aria-current='true'] span {
+  .dots button[aria-current='true'] > span {
     width: 22px;
+  }
+  /* The active dot fills with pink over the slide's time on screen (--interval, set by
+     gallery.ts); it freezes whenever the slideshow is held. */
+  .fill {
+    display: block;
+    height: 100%;
     background: var(--pink);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .dots button[aria-current='true'] .fill {
+    animation: dot-fill var(--interval, 3s) linear forwards;
+  }
+  [data-gallery]:not([data-state='playing']) .dots button[aria-current='true'] .fill {
+    animation-play-state: paused;
+  }
+  /* Stopped by the pause button or reduced motion: the active dot is simply pink. */
+  [data-state='stopped'] .dots button[aria-current='true'] .fill {
+    animation: none;
+    transform: none;
+  }
+  @keyframes dot-fill {
+    to {
+      transform: scaleX(1);
+    }
   }
   .pause {
     width: 44px;

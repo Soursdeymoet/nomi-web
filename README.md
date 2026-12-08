@@ -40,8 +40,9 @@ both languages and both color schemes, plus the gallery, motion and reduced-moti
 - `src/components/HeroVisual.astro`: tilted phones and chat bubbles in the hero
 - `src/components/ScreenGallery.astro` + `src/scripts/gallery.ts`: the auto-advancing screen carousel
   (screens slide, captions fade) with iOS | Android and Phone | Tablet | Foldable switches; pause
-  button, dots, pauses off screen / in background tabs / on hover / on keyboard focus, no autoplay
-  with reduced motion
+  button, dots (the active one fills over the 3 s each screen shows), pauses off screen / in
+  background tabs / on hover / on keyboard focus (hover and focus show a "Paused" note and the
+  countdown resumes where it stopped), no autoplay with reduced motion
 - `src/scripts/reveal.ts`: gentle entrance motion (`motion` package, vanilla, ~3.6 KB gzipped)
 - `src/assets/badges/`: official store badges. Apple has no Khmer badge, so `/km` uses Apple's English
   badge next to Google's Khmer one

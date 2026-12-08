@@ -5,12 +5,15 @@
 //
 // - Changing either switch moves to the NEXT screen on the new device, and the loop carries on.
 // - A pause button stops it (WCAG 2.2.2). It also waits while the pointer is over it, while
-//   keyboard focus is inside it, while it is mostly off screen, and while the tab is hidden.
+//   keyboard focus is inside it, while it is mostly off screen, and while the tab is hidden;
+//   when it resumes it finishes the current countdown rather than starting a new one.
 //   Reduced motion: no autoplay.
+// - root.dataset.state says why it is (not) moving: playing | hover | focus | waiting | stopped.
+//   The CSS uses it to freeze the active dot's progress fill and show the "Paused" note.
 // - The loop is seamless: a copy of the first slide sits after the last; after sliding onto the
 //   copy, the track jumps back to the real first slide without animation.
 
-const INTERVAL = 4000;
+const INTERVAL = 3000;
 const ON_SCREEN_RATIO = 0.35;
 
 export function initGallery(root: HTMLElement) {
@@ -40,6 +43,9 @@ export function initGallery(root: HTMLElement) {
   let keyboardFocus = false;
   let onScreen = false;
   let timer: number | undefined;
+  let remaining = INTERVAL; // time left on the current slide's countdown
+  let startedAt = 0; // when the running countdown last started or resumed
+  root.style.setProperty('--interval', `${INTERVAL}ms`);
 
   const device = () => `${root.dataset.platform}-${root.dataset.form}`;
   const activeImage = (slide: HTMLElement) => slide.querySelector<HTMLImageElement>(`figure[data-device="${device()}"] img`);
@@ -64,6 +70,14 @@ export function initGallery(root: HTMLElement) {
     slides.forEach((slide, i) => (slide.inert = i !== index || target === count));
     captions.forEach((caption, i) => caption.toggleAttribute('data-active', i === index));
     dots.forEach((dot, i) => (i === index ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current')));
+    // A new slide gets a full countdown, and its dot's fill starts again from empty.
+    remaining = INTERVAL;
+    const fill = dots[index]?.querySelector<HTMLElement>('.fill');
+    if (fill) {
+      fill.style.animation = 'none';
+      void fill.offsetWidth;
+      fill.style.animation = '';
+    }
     warm(target, Math.min(target + 1, count));
     if (target === count && (!animate || reduced)) jumpToStart();
   }
@@ -84,19 +98,32 @@ export function initGallery(root: HTMLElement) {
     show((position % count) + 1);
   }
 
-  function canPlay() {
-    return !paused && !hovering && !keyboardFocus && onScreen && !document.hidden;
+  function state() {
+    if (paused) return 'stopped';
+    if (hovering) return 'hover';
+    if (keyboardFocus) return 'focus';
+    if (!onScreen || document.hidden) return 'waiting';
+    return 'playing';
   }
 
+  // Called after anything that may start or hold the slideshow. A hold banks the time left, so
+  // the countdown resumes where it stopped; show() resets it for a new slide.
   function schedule() {
-    window.clearTimeout(timer);
-    timer = undefined;
-    track.setAttribute('aria-live', canPlay() ? 'off' : 'polite');
-    if (canPlay()) {
+    if (timer !== undefined) {
+      remaining = Math.max(0, remaining - (performance.now() - startedAt));
+      window.clearTimeout(timer);
+      timer = undefined;
+    }
+    const now = state();
+    root.dataset.state = now;
+    track.setAttribute('aria-live', now === 'playing' ? 'off' : 'polite');
+    if (now === 'playing') {
+      startedAt = performance.now();
       timer = window.setTimeout(() => {
+        timer = undefined;
         next();
         schedule();
-      }, INTERVAL);
+      }, remaining);
     }
   }
 
