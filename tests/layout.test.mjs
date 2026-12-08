@@ -144,3 +144,36 @@ for (const path of PATHS) {
       assert.ok(r.header <= 64, `header ${r.header}px`);
     }));
 }
+
+// ---------- Task 4: hero ----------
+for (const path of PATHS) {
+  test(`${path} @390: hero stacks h1, badges, then visual`, () =>
+    withPage({ path, width: 390 }, async (page) => {
+      const r = await page.evaluate(() => {
+        const b = (s) => document.querySelector(s).getBoundingClientRect();
+        return { h1: b('.hero h1').bottom, badges: b('.hero .badges').bottom, visual: b('.hero-visual').top };
+      });
+      assert.ok(r.h1 < r.badges, 'h1 above badges');
+      assert.ok(r.visual >= r.badges, `visual top ${r.visual} < badges bottom ${r.badges}`);
+    }));
+
+  test(`${path} @1024: hero copy and visual side by side`, () =>
+    withPage({ path, width: 1024 }, async (page) => {
+      const r = await page.evaluate(() => ({
+        h1: document.querySelector('.hero h1').getBoundingClientRect().right,
+        visual: document.querySelector('.hero-visual').getBoundingClientRect().left,
+      }));
+      assert.ok(r.visual > r.h1 - 1, `visual left ${r.visual} vs h1 right ${r.h1}`);
+    }));
+
+  test(`${path} @320: bubbles stay inside the viewport`, () =>
+    withPage({ path, width: 320 }, async (page) => {
+      const out = await page.evaluate(() =>
+        [...document.querySelectorAll('[data-bubble]')]
+          .map((el) => el.getBoundingClientRect())
+          .filter((r) => r.left < 0 || r.right > window.innerWidth)
+          .map((r) => `${r.left}-${r.right}`),
+      );
+      assert.deepEqual(out, []);
+    }));
+}

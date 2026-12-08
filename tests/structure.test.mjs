@@ -46,3 +46,22 @@ test('ui.ts has non-empty hero keys in both languages', async () => {
     }
   }
 });
+
+// ---------- Task 4: hero ----------
+const accents = { en: 'near you', km: 'នៅក្បែរអ្នក' };
+for (const [lang, file] of Object.entries(pages)) {
+  const hero = () => readDist(file).match(/<section[^>]*class="hero[^"]*"[\s\S]*?<\/section>/)?.[0] ?? '';
+  test(`${lang}: h1 highlights "${accents[lang]}"`, () => {
+    const h1 = hero().match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? '';
+    assert.match(h1, new RegExp(`<span class="accent"[^>]*>${accents[lang]}</span>`));
+  });
+  test(`${lang}: two decorative chat bubbles`, () => {
+    const bubbles = hero().match(/<div[^>]*data-bubble[^>]*>/g) ?? [];
+    assert.equal(bubbles.length, 2);
+    for (const b of bubbles) assert.match(b, /aria-hidden="true"/);
+  });
+  test(`${lang}: hero links to #safety and loads discovery eagerly`, () => {
+    assert.match(hero(), /<a[^>]*class="safety-link"[^>]*href="#safety"|<a[^>]*href="#safety"[^>]*class="safety-link"/);
+    assert.match(hero(), /<img[^>]*discovery[^>]*fetchpriority="high"|<img[^>]*fetchpriority="high"[^>]*discovery/);
+  });
+}

@@ -1,0 +1,88 @@
+---
+// Hero picture: two tilted phones (Nearby + a chat) with two chat bubbles floating beside them.
+// Sized with container units so the whole arrangement scales with its column.
+import PhoneFrame from './PhoneFrame.astro';
+import { useTranslations, type Lang } from '../i18n/ui';
+import discovery from '../assets/screens/discovery.png';
+import chat from '../assets/screens/chat.png';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<div class="hero-visual">
+  <div class="stage">
+    <div class="slot slot-a">
+      <PhoneFrame src={discovery} alt={t('phone.alt.discovery')} width={260} tilt={-5} eager />
+    </div>
+    <div class="slot slot-b">
+      <PhoneFrame src={chat} alt={t('phone.alt.chat')} width={240} tilt={4} />
+    </div>
+    <div class="bubble bubble-in" data-bubble aria-hidden="true">{t('hero.bubble.in')}</div>
+    <div class="bubble bubble-out" data-bubble aria-hidden="true">{t('hero.bubble.out')}</div>
+  </div>
+</div>
+
+<style>
+  .hero-visual {
+    display: flex;
+    justify-content: center;
+  }
+  .stage {
+    container-type: inline-size;
+    position: relative;
+    width: min(100%, 460px);
+    /* Phones run off the bottom edge of the hero, like the approved mockup. */
+    aspect-ratio: 1 / 1.08;
+    overflow-y: clip;
+    overflow-x: visible;
+  }
+  .slot {
+    position: absolute;
+    --pw: 50cqi;
+  }
+  .slot-a {
+    left: 4cqi;
+    top: 12cqi;
+    z-index: 1;
+  }
+  .slot-b {
+    left: 46cqi;
+    top: 24cqi;
+    z-index: 2;
+    --pw: 46cqi;
+  }
+  .bubble {
+    position: absolute;
+    z-index: 3;
+    max-width: 62cqi;
+    padding: 8px 14px;
+    font-size: 14px;
+    line-height: 1.4;
+    border-radius: 18px;
+    box-shadow: var(--shadow-soft);
+  }
+  .bubble-in {
+    top: 0;
+    left: 0;
+    background: var(--card);
+    color: var(--ink);
+    border-bottom-left-radius: 6px;
+  }
+  .bubble-out {
+    top: 13cqi;
+    right: 0;
+    background: var(--pink-solid);
+    color: #fff;
+    border-bottom-right-radius: 6px;
+  }
+  @media (min-width: 720px) {
+    .bubble {
+      font-size: 15px;
+    }
+  }
+</style>

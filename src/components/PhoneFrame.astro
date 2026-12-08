@@ -9,12 +9,14 @@ interface Props {
   /** Rendered width in CSS pixels; images are generated at 2x for retina. */
   width?: number;
   eager?: boolean;
+  /** Rotation in degrees, for playful layouts. */
+  tilt?: number;
 }
 
-const { src, alt, width = 300, eager = false } = Astro.props;
+const { src, alt, width = 300, eager = false, tilt = 0 } = Astro.props;
 ---
 
-<div class="phone" style={`--w:${width}px`}>
+<div class="phone" style={`--w:${width}px;--tilt:${tilt}deg`}>
   <Image
     src={src}
     alt={alt}
@@ -26,10 +28,13 @@ const { src, alt, width = 300, eager = false } = Astro.props;
 </div>
 
 <style>
+  /* A parent may set --pw to size the phone fluidly; otherwise it is --w, capped to the viewport. */
   .phone {
-    width: min(var(--w), 78vw);
-    padding: 10px;
-    border-radius: calc(min(var(--w), 78vw) * 0.16);
+    --size: var(--pw, min(var(--w), 78vw));
+    width: var(--size);
+    padding: calc(var(--size) * 0.035);
+    border-radius: calc(var(--size) * 0.16);
+    transform: rotate(var(--tilt, 0deg));
     background: #111;
     box-shadow:
       0 0 0 2px #2a2a2e,
@@ -38,6 +43,6 @@ const { src, alt, width = 300, eager = false } = Astro.props;
   }
   .phone :global(img) {
     width: 100%;
-    border-radius: calc(min(var(--w), 78vw) * 0.13);
+    border-radius: calc(var(--size) * 0.13);
   }
 </style>

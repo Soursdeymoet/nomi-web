@@ -3,6 +3,7 @@
 // pages/km/index.astro (km) both render this with their own `lang`.
 import PhoneFrame from './PhoneFrame.astro';
 import StoreBadges from './StoreBadges.astro';
+import HeroVisual from './HeroVisual.astro';
 import { useTranslations, type Lang, type UiKey } from '../i18n/ui';
 
 import discovery from '../assets/screens/discovery.png';
@@ -47,17 +48,16 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
 ---
 
 <!-- Hero -->
-<section class="hero">
+<section id="top" class="hero">
   <div class="container hero-inner">
     <div class="hero-copy">
       <p class="eyebrow">{t('hero.eyebrow')}</p>
-      <h1>{t('hero.title')}</h1>
+      <h1>{t('hero.title.lead')} <span class="accent">{t('hero.title.accent')}</span></h1>
       <p class="lead">{t('hero.subtitle')}</p>
       <StoreBadges lang={lang} />
+      <a class="safety-link" href="#safety">{t('hero.safetyLink')} <span aria-hidden="true">↓</span></a>
     </div>
-    <div class="hero-visual">
-      <PhoneFrame src={discovery} alt={t('phone.alt.discovery')} width={300} eager />
-    </div>
+    <HeroVisual lang={lang} />
   </div>
 </section>
 
@@ -152,14 +152,19 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
 <style>
   /* Hero */
   .hero {
-    background: radial-gradient(1200px 500px at 80% 0%, var(--pink-soft), transparent 70%);
-    padding: 72px 0 96px;
+    /* Soft blush glow from the top right into the cream page. */
+    background: radial-gradient(120% 80% at 90% 0%, var(--blush) 0%, color-mix(in srgb, var(--blush) 35%, var(--surface)) 45%, var(--surface) 80%);
+    padding: 64px 0 0;
+    overflow-x: clip;
   }
   .hero-inner {
     display: grid;
-    grid-template-columns: 1.2fr 1fr;
+    grid-template-columns: 1.1fr 1fr;
     gap: 48px;
-    align-items: center;
+    align-items: end;
+  }
+  .hero-copy {
+    padding-bottom: 80px;
   }
   .eyebrow {
     display: inline-block;
@@ -171,18 +176,36 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
     border-radius: 999px;
   }
   h1 {
-    font-size: clamp(40px, 6vw, 64px);
+    font-size: clamp(38px, 5.6vw, 64px);
     font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  :lang(km) h1 {
+    font-size: clamp(32px, 4.6vw, 54px);
+    letter-spacing: 0;
+  }
+  .accent {
+    color: var(--pink);
   }
   .lead {
     font-size: 20px;
     color: var(--ink-2);
     max-width: 520px;
-    margin-bottom: 32px;
+    margin-bottom: 28px;
   }
-  .hero-visual {
-    display: flex;
-    justify-content: center;
+  .safety-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-top: 12px;
+    color: var(--pink-strong);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .safety-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 
   /* How it works */
@@ -359,15 +382,20 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
       grid-template-columns: minmax(0, 1fr);
     }
     .hero {
-      padding-top: 48px;
-      text-align: center;
+      padding-top: 32px;
+    }
+    .hero-inner {
+      gap: 24px;
+    }
+    .hero-copy {
+      padding-bottom: 0;
     }
     .lead {
-      margin-left: auto;
-      margin-right: auto;
+      font-size: 17px;
+      margin-bottom: 22px;
     }
-    .hero-copy :global(.badges) {
-      justify-content: center;
+    .hero :global(.stage) {
+      width: min(100%, 380px);
     }
     .feature.flip .feature-copy {
       order: 0;
