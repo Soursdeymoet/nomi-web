@@ -21,10 +21,8 @@ const en = {
   'hero.subtitle':
     'Say what you are looking for, from new friends to a language partner or a hiking buddy, then turn a quick hello into real plans.',
 
-  'store.appStore.small': 'Download on the',
-  'store.appStore.big': 'App Store',
-  'store.play.small': 'Get it on',
-  'store.play.big': 'Google Play',
+  'store.appStore.alt': 'Download on the App Store',
+  'store.play.alt': 'Get it on Google Play',
 
   'how.title': 'How Nomi works',
   'how.1.title': 'Say what you are looking for',
@@ -108,10 +106,8 @@ const km: Record<keyof typeof en, string> = {
   'hero.subtitle':
     'ប្រាប់ថាអ្នកកំពុងរកអ្វី មិត្តភក្តិ ដៃគូរៀនភាសា ឬដៃគូដើរភ្នំ ហើយប្រែក្លាយការនិយាយសួស្ដីខ្លីៗ ទៅជាការណាត់ជួបពិតប្រាកដ។',
 
-  'store.appStore.small': 'ទាញយកនៅលើ',
-  'store.appStore.big': 'App Store',
-  'store.play.small': 'ទាញយកនៅលើ',
-  'store.play.big': 'Google Play',
+  'store.appStore.alt': 'ទាញយកនៅលើ App Store',
+  'store.play.alt': 'ទាញយកនៅលើ Google Play',
 
   'how.title': 'Nomi ដំណើរការយ៉ាងដូចម្ដេច',
   'how.1.title': 'ប្រាប់ថាអ្នកកំពុងរកអ្វី',

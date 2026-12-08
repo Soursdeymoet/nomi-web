@@ -95,3 +95,29 @@ for (const path of PATHS) {
       }));
   }
 }
+
+// ---------- Task 2: official store badges ----------
+for (const path of PATHS) {
+  for (const width of [320, 1440]) {
+    test(`${path} @${width}: badges same height, not stretched`, () =>
+      withPage({ path, width }, async (page) => {
+        const groups = await page.evaluate(() =>
+          // Compare the link boxes: Google's PNG carries transparent padding that CSS cancels with
+          // negative margins, so the visible badge is the link box, not the img box.
+          [...document.querySelectorAll('.badges')].map((g) =>
+            [...g.querySelectorAll('a')].map((a) => {
+              const img = a.querySelector('img');
+              const r = img.getBoundingClientRect();
+              return { h: a.getBoundingClientRect().height, w: r.width, ih: r.height, nat: img.naturalWidth / img.naturalHeight };
+            }),
+          ),
+        );
+        assert.ok(groups.length >= 2, 'expected badges in hero and download');
+        for (const imgs of groups) {
+          assert.equal(imgs.length, 2);
+          assert.ok(Math.abs(imgs[0].h - imgs[1].h) <= 1, `heights ${imgs[0].h} vs ${imgs[1].h}`);
+          for (const i of imgs) assert.ok(Math.abs(i.w / i.ih / i.nat - 1) <= 0.02, `aspect ${i.w / i.ih} vs ${i.nat}`);
+        }
+      }));
+  }
+}
