@@ -22,9 +22,10 @@ after(async () => {
 });
 
 /** Open a page at a width/scheme and run fn(page). */
-export async function withPage({ path = '/', width = 390, scheme = 'light', reducedMotion = false, js = true }, fn) {
+export async function withPage({ path = '/', width = 390, scheme = 'light', reducedMotion = false, js = true, before }, fn) {
   const page = await browser.newPage();
   try {
+    if (before) await before(page);
     await page.setJavaScriptEnabled(js);
     await page.setViewport({ width, height: 844 });
     await page.emulateMediaFeatures([
@@ -67,7 +68,8 @@ for (const path of PATHS) {
               const r = el.getBoundingClientRect();
               return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
             })
-            .filter((el) => el.getBoundingClientRect().height < 44)
+            // 0.01px allowance: mid-animation transforms leave float noise like 43.99997.
+            .filter((el) => el.getBoundingClientRect().height < 44 - 0.01)
             .map((el) => `${el.tagName.toLowerCase()}.${el.className} "${el.textContent.trim().slice(0, 30)}" ${Math.round(el.getBoundingClientRect().height)}px`),
         );
         assert.deepEqual(small, []);
@@ -666,3 +668,113 @@ for (const path of PATHS) {
       assert.deepEqual(r, { overflow: 'visible', sameBox: true, aspect: true });
     }));
 }
+
+// ---------- Realistic phone frames ----------
+const frameCheck = (sel) => `[...document.querySelectorAll('${sel}')].filter((p) => p.offsetParent).map((p) => {
+  const img = p.querySelector('img');
+  const screen = p.querySelector('.screen').getBoundingClientRect();
+  const cam = p.querySelector('.island, .punch-hole').getBoundingClientRect();
+  const r = img.getBoundingClientRect();
+  return {
+    model: p.dataset.model,
+    aspect: Math.abs(r.width / r.height - img.naturalWidth / img.naturalHeight) < 0.01,
+    camCentered: Math.abs((cam.left + cam.right) / 2 - (screen.left + screen.right) / 2) <= 1.5,
+    camAtTop: cam.top > screen.top && cam.bottom < screen.top + screen.height * 0.07,
+    buttons: p.querySelectorAll('.btn').length,
+  };
+})`;
+
+for (const path of PATHS) {
+  test(`${path} @1440: hero iPhones keep the screenshot's shape, island centered at the top, five side buttons`, () =>
+    withPage({ path, width: 1440, reducedMotion: true }, async (page) => {
+      // Measure untilted: a rotated element's bounding box is the upright box around it.
+      await page.addStyleTag({ content: '.hero .phone { transform: none !important; }' });
+      const phones = await page.evaluate(frameCheck('.hero .phone'));
+      assert.equal(phones.length, 2);
+      for (const p of phones) assert.deepEqual(p, { model: 'iphone', aspect: true, camCentered: true, camAtTop: true, buttons: 5 });
+    }));
+
+  test(`${path} @1440: gallery Android phone has a centered punch-hole camera and right-side buttons`, () =>
+    withPage({ path, width: 1440, reducedMotion: true }, async (page) => {
+      await page.click('#features [data-platform-button="android"]');
+      await sleep(300);
+      const phones = await page.evaluate(frameCheck('#features .track > .slide:not([inert]) .phone'));
+      assert.equal(phones.length, 1);
+      assert.deepEqual(phones[0], { model: 'android', aspect: true, camCentered: true, camAtTop: true, buttons: 2 });
+    }));
+}
+
+// ---------- Hero animation ----------
+const recordBubbleStates = (page) =>
+  page.evaluateOnNewDocument(() => {
+    window.__bubbleStates = [];
+    new MutationObserver((ms) => {
+      for (const m of ms) if (m.target.matches?.('[data-bubble]')) window.__bubbleStates.push(`${m.target.className.includes('bubble-in') ? 'in' : 'out'}:${m.target.dataset.state}`);
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-state'] });
+  });
+const bubbleFinal = () =>
+  [...document.querySelectorAll('.hero [data-bubble]')].map((b) => {
+    const r = b.getBoundingClientRect();
+    return {
+      state: b.dataset.state ?? null,
+      shown: getComputedStyle(b).opacity === '1',
+      text: getComputedStyle(b.querySelector('.text')).opacity === '1',
+      dots: getComputedStyle(b.querySelector('.typing')).opacity === '0' || getComputedStyle(b.querySelector('.typing')).display === 'none',
+      fits: b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1,
+      inView: r.left >= 0 && r.right <= innerWidth,
+    };
+  });
+const heroRunning = () =>
+  document
+    .getAnimations()
+    .filter((a) => document.querySelector('.hero').contains(a.effect?.target) && a.playState === 'running')
+    .map((a) => ({ name: a.animationName ?? a.transitionProperty, infinite: a.effect.getTiming().iterations === Infinity }));
+
+for (const path of PATHS) {
+  for (const width of [1440, 320]) {
+    test(`${path} @${width}: hero plays in, bubbles type then send, then only gentle loops remain`, () =>
+      withPage({ path, width, before: recordBubbleStates }, async (page) => {
+        await sleep(6000);
+        assert.deepEqual(
+          await page.evaluate(() => [...new Set(window.__bubbleStates)]),
+          ['in:typing', 'in:sent', 'out:typing', 'out:sent'],
+        );
+        const bubbles = await page.evaluate(bubbleFinal);
+        for (const b of bubbles) assert.deepEqual(b, { state: 'sent', shown: true, text: true, dots: true, fits: true, inView: true });
+        const running = await page.evaluate(heroRunning);
+        assert.ok(running.length > 0, 'float / live dot keep going');
+        assert.deepEqual(running.filter((a) => !a.infinite), [], 'entrance animations finished');
+        const opacities = await page.$$eval('.hero [data-hero]', (els) => els.map((e) => getComputedStyle(e).opacity));
+        assert.ok(opacities.length >= 5 && opacities.every((o) => o === '1'), `hero copy opacities ${opacities}`);
+      }));
+  }
+
+  test(`${path} reduced motion: hero is still, messages already sent, no mouse drift`, () =>
+    withPage({ path, width: 1440, reducedMotion: true }, async (page) => {
+      await page.mouse.move(50, 50);
+      await sleep(500);
+      assert.deepEqual(await page.evaluate(heroRunning), []);
+      const bubbles = await page.evaluate(bubbleFinal);
+      for (const b of bubbles) assert.deepEqual(b, { state: null, shown: true, text: true, dots: true, fits: true, inView: true });
+      const drift = await page.$$eval('.hero .slot', (els) => els.map((e) => getComputedStyle(e).translate));
+      assert.ok(drift.every((t) => t === 'none' || t === '0px'), `slots moved: ${drift}`);
+    }));
+
+  test(`${path} no JS: bubbles show their message, not typing dots`, () =>
+    withPage({ path, width: 1440, js: false }, async (page) => {
+      const bubbles = await page.evaluate(bubbleFinal);
+      assert.equal(bubbles.length, 2);
+      for (const b of bubbles) assert.deepEqual(b, { state: null, shown: true, text: true, dots: true, fits: true, inView: true });
+    }));
+}
+
+test('/ @1440: phones drift a little toward the mouse', () =>
+  withPage({ path: '/', width: 1440 }, async (page) => {
+    await sleep(2000);
+    await page.mouse.move(40, 40);
+    await page.mouse.move(60, 60);
+    await sleep(900);
+    const drift = await page.$$eval('.hero .slot', (els) => els.map((e) => getComputedStyle(e).translate));
+    assert.ok(drift.every((t) => t !== 'none' && t !== '0px'), `slots did not move: ${drift}`);
+    assert.notEqual(drift[0], drift[1], 'nearer phone moves more');
+  }));

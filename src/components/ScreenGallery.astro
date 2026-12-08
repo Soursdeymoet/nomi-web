@@ -97,7 +97,7 @@ const forms = ['phone', 'tablet', 'foldable'] as const;
                       devices.map((d) => (
                         <figure data-device={d.id}>
                           {d.frame === 'phone' ? (
-                            <PhoneFrame src={shot(d.folder, s.file)} alt={t(s.alt)} width={260} />
+                            <PhoneFrame src={shot(d.folder, s.file)} alt={t(s.alt)} width={260} model={d.id.startsWith('android') ? 'android' : 'iphone'} />
                           ) : (
                             <div class={`frame frame-${d.frame}`}>
                               <Image src={shot(d.folder, s.file)} alt={t(s.alt)} width={frameWidth[d.frame]} densities={[1, 2]} loading="lazy" />

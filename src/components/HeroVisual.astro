@@ -1,6 +1,14 @@
 ---
-// Hero picture: two tilted phones (Nearby + a chat) with two chat bubbles floating beside them.
+// Hero picture: two tilted iPhones (Nearby + a chat) with two chat bubbles beside them.
 // Sized with container units so the whole arrangement scales with its column.
+//
+// Motion (only with .motion-ready, i.e. motion allowed and JS on):
+// - each phone rises in and settles into its tilt, then floats slowly (CSS);
+// - the bubbles type ("…") and then send their message, one after the other (hero.ts);
+// - on desktop the phones and bubbles drift a few px toward the mouse (hero.ts sets --mx/--my).
+// Each phone has three wrappers so these never fight over one transform: .slot (position + mouse
+// drift via `translate`), .enter (entrance `transform`), .float (idle `translate`), then the
+// phone's own tilt.
 import PhoneFrame from './PhoneFrame.astro';
 import { useTranslations, type Lang } from '../i18n/ui';
 import discovery from '../assets/screens/ios/discovery.png';
@@ -12,20 +20,46 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const bubbles = [
+  { side: 'in', text: t('hero.bubble.in') },
+  { side: 'out', text: t('hero.bubble.out') },
+];
 ---
 
 <div class="hero-visual">
   <div class="stage">
-    <div class="slot slot-a">
-      <PhoneFrame src={discovery} alt={t('phone.alt.discovery')} width={260} tilt={-5} eager />
+    <div class="slot slot-a" style="--tilt:-5deg;--depth:10px">
+      <div class="enter">
+        <div class="float">
+          <PhoneFrame src={discovery} alt={t('phone.alt.discovery')} width={260} tilt={-5} eager />
+        </div>
+      </div>
     </div>
-    <div class="slot slot-b">
-      <PhoneFrame src={chat} alt={t('phone.alt.chat')} width={240} tilt={4} />
+    <div class="slot slot-b" style="--tilt:4deg;--depth:18px">
+      <div class="enter">
+        <div class="float">
+          <PhoneFrame src={chat} alt={t('phone.alt.chat')} width={240} tilt={4} />
+        </div>
+      </div>
     </div>
-    <div class="bubble bubble-in" data-bubble aria-hidden="true">{t('hero.bubble.in')}</div>
-    <div class="bubble bubble-out" data-bubble aria-hidden="true">{t('hero.bubble.out')}</div>
+    {
+      bubbles.map((b) => (
+        <div class={`bubble bubble-${b.side}`} data-bubble aria-hidden="true">
+          <span class="typing">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span class="text">{b.text}</span>
+        </div>
+      ))
+    }
   </div>
 </div>
+
+<script>
+  import '../scripts/hero';
+</script>
 
 <style>
   .hero-visual {
@@ -40,6 +74,12 @@ const t = useTranslations(lang);
     aspect-ratio: 1 / 1.08;
     overflow-y: clip;
     overflow-x: visible;
+  }
+  .slot,
+  .bubble {
+    /* Mouse drift: hero.ts sets --mx/--my in -0.5..0.5 on .stage; nearer layers move further. */
+    translate: calc(var(--mx, 0) * var(--depth, 0px)) calc(var(--my, 0) * var(--depth, 0px));
+    transition: translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .slot {
     position: absolute;
@@ -56,7 +96,9 @@ const t = useTranslations(lang);
     z-index: 2;
     --pw: 46cqi;
   }
+
   .bubble {
+    --depth: 26px;
     position: absolute;
     z-index: 3;
     max-width: 62cqi;
@@ -65,6 +107,7 @@ const t = useTranslations(lang);
     line-height: 1.4;
     border-radius: 18px;
     box-shadow: var(--shadow-soft);
+    overflow: hidden;
   }
   .bubble-in {
     top: 0;
@@ -72,6 +115,7 @@ const t = useTranslations(lang);
     background: var(--card);
     color: var(--ink);
     border-bottom-left-radius: 6px;
+    transform-origin: bottom left;
   }
   .bubble-out {
     top: 13cqi;
@@ -79,10 +123,120 @@ const t = useTranslations(lang);
     background: var(--pink-solid);
     color: #fff;
     border-bottom-right-radius: 6px;
+    transform-origin: bottom right;
   }
+  /* Typing dots: only while hero.ts has the bubble "typing"; otherwise the message shows. */
+  .typing {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    translate: 0 -50%;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .typing i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.4;
+  }
+  .text {
+    display: block;
+    transition: opacity 0.25s ease 0.15s;
+  }
+  [data-state='typing'] .typing {
+    opacity: 1;
+  }
+  [data-state='typing'] .text {
+    opacity: 0;
+    transition-delay: 0s;
+  }
+  /* While a bubble grows from dots to message, its text keeps its final width so it doesn't
+     rewrap mid-animation. */
+  [data-state] .text {
+    width: var(--text-w, auto);
+  }
+
   @media (min-width: 720px) {
     .bubble {
       font-size: 15px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.motion-ready) .enter {
+      animation: phone-in 1.1s cubic-bezier(0.2, 0.9, 0.25, 1.05) both;
+    }
+    :global(.motion-ready) .slot-a .enter {
+      animation-delay: 0.25s;
+    }
+    :global(.motion-ready) .slot-b .enter {
+      animation-delay: 0.45s;
+    }
+    :global(.motion-ready) .float {
+      animation: float 6s ease-in-out 1.4s infinite alternate;
+    }
+    :global(.motion-ready) .slot-b .float {
+      animation-duration: 7s;
+      animation-delay: 1.6s;
+    }
+    .bubble {
+      transition:
+        translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+        opacity 0.3s ease,
+        scale 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+        width 0.45s cubic-bezier(0.3, 0.8, 0.3, 1),
+        height 0.45s cubic-bezier(0.3, 0.8, 0.3, 1);
+    }
+    :global(.motion-ready) .bubble:not([data-state]) {
+      scale: 0.9;
+    }
+    [data-state='typing'] .typing i {
+      animation: typing 1s ease-in-out infinite;
+    }
+    [data-state='typing'] .typing i:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+    [data-state='typing'] .typing i:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+  }
+  /* Rise in from below, upright, and settle into the phone's tilt. */
+  @keyframes phone-in {
+    from {
+      opacity: 0;
+      transform: translateY(60px) rotate(calc(var(--tilt) * -1));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes float {
+    to {
+      translate: 0 -10px;
+    }
+  }
+  @keyframes typing {
+    0%,
+    60%,
+    100% {
+      opacity: 0.35;
+      transform: none;
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slot,
+    .bubble {
+      translate: none;
+      transition: none;
     }
   }
 </style>

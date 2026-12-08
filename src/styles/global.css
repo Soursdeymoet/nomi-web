@@ -184,3 +184,25 @@ img {
 .motion-ready [data-bubble] {
   opacity: 0;
 }
+/* Hero chat bubbles appear when src/scripts/hero.ts starts them typing. */
+.motion-ready [data-bubble][data-state] {
+  opacity: 1;
+}
+
+/* Hero copy rises in, line by line (each sets its own --d delay). Pure CSS, so it starts with the
+   first paint instead of waiting for a script, and the headline shows as early as before. */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ready [data-hero] {
+    animation: hero-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s) both;
+  }
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

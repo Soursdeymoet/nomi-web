@@ -39,7 +39,10 @@ both languages and both color schemes, plus the gallery, motion and reduced-moti
 - `src/components/Landing.astro`: landing page sections (hero → safety → how it works → gallery → FAQ → download)
 - `src/components/Header.astro` + `src/scripts/header.ts`: sticky header; see-through at the top,
   a floating capsule once scrolled, a pill marking the section in view (desktop), logo sparkle
-- `src/components/HeroVisual.astro`: tilted phones and chat bubbles in the hero
+- `src/components/HeroVisual.astro` + `src/scripts/hero.ts`: tilted phones and chat bubbles in the hero;
+  entrance and float are CSS, the typing-then-send bubbles and mouse drift are hero.ts
+- `src/components/PhoneFrame.astro`: CSS-drawn iPhone (`model="iphone"`) or Pixel-style Android
+  (`model="android"`) around a screenshot, at the real device's proportions
 - `src/components/ScreenGallery.astro` + `src/scripts/gallery.ts`: the auto-advancing screen carousel
   (screens slide, captions fade) with iOS | Android and Phone | Tablet | Foldable switches; pause
   button, dots (the active one fills over the 3 s each screen shows), pauses off screen / in

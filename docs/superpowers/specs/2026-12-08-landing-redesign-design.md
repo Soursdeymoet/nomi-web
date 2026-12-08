@@ -189,6 +189,13 @@ Khmer versions are drafts; flag them for native review in the hand-off.
   pill slides to the nav link of the section in view; the logo's sparkle lines draw in on load and on
   hover; "Get the app" lifts slightly on hover. Reduced motion: end states, no animation. No JS: the
   old solid bar.
+- Phones look real (owner picked frame B from a three-way mock): iPhone 16 Pro Max proportions with a
+  titanium rim, Dynamic Island and side buttons; Android phones in the gallery get a Pixel-style frame
+  with a punch-hole camera. Kept flat-tilted, no 3D turn.
+- Hero comes alive (owner: "I see the vision"): copy rises in line by line, a hand-drawn underline
+  draws under the accent, phones rise and settle into their tilt then float slowly, the two bubbles
+  type ("…") then send one after the other, a live dot pulses on the eyebrow, the safety arrow
+  nudges, phones drift toward the mouse on desktop. Reduced motion / no JS: final state, still.
 
 ## My calls (owner can override)
 

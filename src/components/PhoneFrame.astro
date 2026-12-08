@@ -1,5 +1,11 @@
 ---
-// A CSS-drawn phone around a raw app screenshot (store/raw/ios in the app repo).
+// A CSS-drawn phone around a raw app screenshot, at the real device's proportions so it reads as a
+// phone rather than a black box:
+// - iphone (iPhone 16 Pro Max, the 1320x2868 iOS screenshots): titanium rim, thin bezel, Dynamic
+//   Island, action / volume / power / camera-control buttons.
+// - android (Pixel-style, the 1080x2424 Android screenshots): aluminium rim, punch-hole camera,
+//   power and volume on the right.
+// Every size is a fraction of the phone's width (--size), so it scales from the gallery to the hero.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -11,38 +17,161 @@ interface Props {
   eager?: boolean;
   /** Rotation in degrees, for playful layouts. */
   tilt?: number;
+  model?: 'iphone' | 'android';
 }
 
-const { src, alt, width = 300, eager = false, tilt = 0 } = Astro.props;
+const { src, alt, width = 300, eager = false, tilt = 0, model = 'iphone' } = Astro.props;
+const buttons = model === 'iphone' ? ['action', 'vol-up', 'vol-down', 'power', 'camera'] : ['power', 'volume'];
 ---
 
-<div class="phone" style={`--w:${width}px;--tilt:${tilt}deg`}>
-  <Image
-    src={src}
-    alt={alt}
-    width={width}
-    densities={[1, 2]}
-    loading={eager ? 'eager' : 'lazy'}
-    fetchpriority={eager ? 'high' : 'auto'}
-  />
+<div class="phone" data-model={model} style={`--w:${width}px;--tilt:${tilt}deg`}>
+  {buttons.map((b) => <i class={`btn btn-${b}`} aria-hidden="true" />)}
+  <div class="bezel">
+    <div class="screen">
+      <Image
+        src={src}
+        alt={alt}
+        width={width}
+        densities={[1, 2]}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+      />
+      {model === 'iphone' ? <span class="island" aria-hidden="true" /> : <span class="punch-hole" aria-hidden="true" />}
+    </div>
+  </div>
 </div>
 
 <style>
   /* A parent may set --pw to size the phone fluidly; otherwise it is --w, capped to the viewport. */
   .phone {
     --size: var(--pw, min(var(--w), 78vw));
+    /* Rim, bezel and screen corner radii; the model blocks below set them. */
+    --rim: 0.012;
+    --bezel: 0.022;
+    --r-outer: 0.155;
+    --r-bezel: 0.143;
+    --r-screen: 0.122;
+    --metal: linear-gradient(135deg, #8d8d93 0%, #3a3a3f 18%, #1d1d21 50%, #2c2c31 78%, #7b7b81 100%);
+    --button: #3a3a3f;
+    position: relative;
     width: var(--size);
-    padding: calc(var(--size) * 0.035);
-    border-radius: calc(var(--size) * 0.16);
+    padding: calc(var(--size) * var(--rim));
+    border-radius: calc(var(--size) * var(--r-outer));
+    background: var(--metal);
     transform: rotate(var(--tilt, 0deg));
-    background: #111;
     box-shadow:
-      0 0 0 2px #2a2a2e,
-      0 30px 60px -20px rgb(212 42 87 / 0.35),
-      0 18px 36px -18px rgb(0 0 0 / 0.4);
+      inset 0 0 0 calc(var(--size) * 0.002) rgb(255 255 255 / 0.25),
+      0 calc(var(--size) * 0.02) calc(var(--size) * 0.03) rgb(40 20 26 / 0.25),
+      0 calc(var(--size) * 0.12) calc(var(--size) * 0.2) calc(var(--size) * -0.06) rgb(40 20 26 / 0.35),
+      0 calc(var(--size) * 0.16) calc(var(--size) * 0.3) calc(var(--size) * -0.1) rgb(212 42 87 / 0.3);
   }
-  .phone :global(img) {
+  @media (prefers-color-scheme: dark) {
+    .phone {
+      box-shadow:
+        inset 0 0 0 calc(var(--size) * 0.002) rgb(255 255 255 / 0.25),
+        0 calc(var(--size) * 0.02) calc(var(--size) * 0.03) rgb(0 0 0 / 0.35),
+        0 calc(var(--size) * 0.12) calc(var(--size) * 0.2) calc(var(--size) * -0.06) rgb(0 0 0 / 0.55),
+        0 calc(var(--size) * 0.16) calc(var(--size) * 0.3) calc(var(--size) * -0.1) rgb(212 42 87 / 0.35);
+    }
+  }
+  .phone[data-model='android'] {
+    --rim: 0.01;
+    --bezel: 0.024;
+    --r-outer: 0.11;
+    --r-bezel: 0.1;
+    --r-screen: 0.085;
+    --metal: linear-gradient(135deg, #9a9aa0 0%, #4a4a50 20%, #2a2a2e 52%, #3a3a3f 80%, #8a8a90 100%);
+    --button: #45454b;
+  }
+  .bezel {
+    padding: calc(var(--size) * var(--bezel));
+    border-radius: calc(var(--size) * var(--r-bezel));
+    background: #050506;
+  }
+  .screen {
+    position: relative;
+    overflow: hidden;
+    border-radius: calc(var(--size) * var(--r-screen));
+    background: #fff;
+    /* Keeps the rounded clip crisp while the phone is rotated. */
+    isolation: isolate;
+  }
+  .screen :global(img) {
+    display: block;
     width: 100%;
-    border-radius: calc(var(--size) * 0.13);
+    height: auto;
+  }
+  /* Glass: a faint diagonal sheen over the screen. */
+  .screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(118deg, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0.04) 28%, transparent 42%);
+  }
+  /* Centered on the status bar row, where the screenshots leave a gap for it. */
+  .island {
+    position: absolute;
+    left: 50%;
+    top: 1.2%;
+    width: 28%;
+    height: 3.9%;
+    translate: -50% 0;
+    border-radius: 999px;
+    background: #000;
+  }
+  .punch-hole {
+    position: absolute;
+    left: 50%;
+    top: 2.8%;
+    width: 3.6%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #2b2f3a 0 20%, #000 45%);
+  }
+  .btn {
+    position: absolute;
+    width: calc(var(--size) * 0.012);
+    border-radius: 2px;
+    background: var(--button);
+  }
+  .btn-action,
+  .btn-vol-up,
+  .btn-vol-down {
+    left: calc(var(--size) * -0.009);
+  }
+  .btn-power,
+  .btn-camera,
+  .btn-volume {
+    right: calc(var(--size) * -0.009);
+  }
+  .btn-action {
+    top: 18%;
+    height: 4%;
+  }
+  .btn-vol-up {
+    top: 25%;
+    height: 7.5%;
+  }
+  .btn-vol-down {
+    top: 34%;
+    height: 7.5%;
+  }
+  .btn-power {
+    top: 28%;
+    height: 11%;
+  }
+  .btn-camera {
+    top: 58%;
+    height: 7%;
+  }
+  .phone[data-model='android'] .btn-power {
+    top: 22%;
+    height: 7%;
+  }
+  .btn-volume {
+    top: 32%;
+    height: 13%;
   }
 </style>

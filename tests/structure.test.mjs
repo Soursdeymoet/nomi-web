@@ -53,7 +53,8 @@ for (const [lang, file] of Object.entries(pages)) {
   const hero = () => readDist(file).match(/<section[^>]*class="hero[^"]*"[\s\S]*?<\/section>/)?.[0] ?? '';
   test(`${lang}: h1 highlights "${accents[lang]}"`, () => {
     const h1 = hero().match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? '';
-    assert.match(h1, new RegExp(`<span class="accent"[^>]*>${accents[lang]}</span>`));
+    // The accent may carry its decorative underline SVG after the text.
+    assert.match(h1, new RegExp(`<span class="accent"[^>]*>${accents[lang]}(<svg[\\s\\S]*?</svg>)?</span>`));
   });
   test(`${lang}: two decorative chat bubbles`, () => {
     const bubbles = hero().match(/<div[^>]*data-bubble[^>]*>/g) ?? [];
@@ -160,3 +161,23 @@ test('no word is glued to the start of a link on any page', () => {
   );
   assert.deepEqual(glued, []);
 });
+
+// ---------- Realistic phone frames ----------
+for (const [lang, file] of Object.entries(pages)) {
+  const html = () => readDist(file);
+  test(`${lang}: hero phones are drawn iPhones with a Dynamic Island and side buttons`, () => {
+    const hero = html().match(/<section[^>]*class="hero[^"]*"[\s\S]*?<\/section>/)[0];
+    assert.equal((hero.match(/data-model="iphone"/g) ?? []).length, 2);
+    assert.equal((hero.match(/class="island"/g) ?? []).length, 2);
+  });
+  test(`${lang}: gallery uses the iPhone frame for iOS phones and an Android frame for Android phones`, () => {
+    const figs = (id) => html().match(new RegExp(`<figure[^>]*data-device="${id}"[^>]*>[\\s\\S]*?</figure>`, 'g')) ?? [];
+    assert.equal(figs('ios-phone').length, 5);
+    assert.equal(figs('android-phone').length, 5);
+    for (const f of figs('ios-phone')) assert.match(f, /data-model="iphone"[\s\S]*class="island"/);
+    for (const f of figs('android-phone')) {
+      assert.match(f, /data-model="android"[\s\S]*class="punch-hole"/);
+      assert.doesNotMatch(f, /class="island"/);
+    }
+  });
+}
