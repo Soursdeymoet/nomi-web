@@ -18,6 +18,11 @@ const en = {
 
   'hero.eyebrow': 'Now in Phnom Penh',
   'hero.title': 'Meet real people near you',
+  'hero.title.lead': 'Meet real people',
+  'hero.title.accent': 'near you',
+  'hero.bubble.in': 'Hi! Coffee near RUPP? ☕',
+  'hero.bubble.out': 'Sure, Saturday works 😊',
+  'hero.safetyLink': 'How Nomi keeps you safe',
   'hero.subtitle':
     'Say what you are looking for, from new friends to a language partner or a hiking buddy, then turn a quick hello into real plans.',
 
@@ -103,6 +108,12 @@ const km: Record<keyof typeof en, string> = {
 
   'hero.eyebrow': 'មាននៅភ្នំពេញហើយ',
   'hero.title': 'ជួបមនុស្សពិតៗនៅក្បែរអ្នក',
+  // Draft Khmer: needs native speaker review (hero.title.*, hero.bubble.*, hero.safetyLink).
+  'hero.title.lead': 'ជួបមនុស្សពិតៗ',
+  'hero.title.accent': 'នៅក្បែរអ្នក',
+  'hero.bubble.in': 'សួស្ដី! ទៅផឹកកាហ្វេជិត RUPP ទេ? ☕',
+  'hero.bubble.out': 'បាន! ថ្ងៃសៅរ៍ខ្ញុំទំនេរ 😊',
+  'hero.safetyLink': 'របៀបដែល Nomi ការពារសុវត្ថិភាពអ្នក',
   'hero.subtitle':
     'ប្រាប់ថាអ្នកកំពុងរកអ្វី មិត្តភក្តិ ដៃគូរៀនភាសា ឬដៃគូដើរភ្នំ ហើយប្រែក្លាយការនិយាយសួស្ដីខ្លីៗ ទៅជាការណាត់ជួបពិតប្រាកដ។',
 

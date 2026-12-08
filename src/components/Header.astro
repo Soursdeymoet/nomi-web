@@ -20,8 +20,8 @@ const otherLang = (Object.keys(languages) as Lang[]).find((l) => l !== lang)!;
       <span class="brand-name">Nomi</span>
     </a>
     <nav class="nav" aria-label="Main">
-      <a href={anchor('features')}>{t('nav.features')}</a>
       <a href={anchor('safety')}>{t('nav.safety')}</a>
+      <a href={anchor('features')}>{t('nav.features')}</a>
       <a href={anchor('faq')}>{t('nav.faq')}</a>
     </nav>
     <div class="actions">
@@ -41,7 +41,8 @@ const otherLang = (Object.keys(languages) as Lang[]).find((l) => l !== lang)!;
     background: color-mix(in srgb, var(--surface) 85%, transparent);
     backdrop-filter: saturate(180%) blur(16px);
     -webkit-backdrop-filter: saturate(180%) blur(16px);
-    border-bottom: 1px solid var(--line);
+    /* A shadow, not a border, so the bar stays exactly 64px tall. */
+    box-shadow: 0 1px 0 var(--line);
   }
   .header-inner {
     display: flex;
@@ -57,6 +58,7 @@ const otherLang = (Object.keys(languages) as Lang[]).find((l) => l !== lang)!;
     color: var(--ink);
     font-weight: 700;
     font-size: 22px;
+    min-height: 44px;
   }
   .brand-mark :global(svg) {
     width: 32px;
@@ -114,8 +116,12 @@ const otherLang = (Object.keys(languages) as Lang[]).find((l) => l !== lang)!;
       font-size: 15px;
       white-space: nowrap;
     }
-    .brand-name {
-      display: none;
+    .brand {
+      font-size: 20px;
+    }
+    .brand-mark :global(svg) {
+      width: 28px;
+      height: 28px;
     }
   }
 </style>

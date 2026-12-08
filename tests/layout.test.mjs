@@ -121,3 +121,26 @@ for (const path of PATHS) {
       }));
   }
 }
+
+// ---------- Task 3: header ----------
+for (const path of PATHS) {
+  test(`${path} @390: mobile header shows brand, language and Get the app only`, () =>
+    withPage({ path, width: 390 }, async (page) => {
+      const r = await page.evaluate(() => {
+        const box = (s) => document.querySelector(s)?.getBoundingClientRect();
+        const shown = (s) => { const b = box(s); return !!b && b.width > 0 && b.height > 0; };
+        return {
+          nav: shown('.header .nav'),
+          brand: box('.header .brand')?.height,
+          lang: box('.header .lang')?.height,
+          cta: box('.header .cta')?.height,
+          header: box('.header').height,
+          brandName: shown('.header .brand-name'),
+        };
+      });
+      assert.equal(r.nav, false, 'section links hidden on phones');
+      assert.ok(r.brandName, 'Nomi wordmark visible');
+      for (const k of ['brand', 'lang', 'cta']) assert.ok(r[k] >= 44, `${k} ${r[k]}px`);
+      assert.ok(r.header <= 64, `header ${r.header}px`);
+    }));
+}

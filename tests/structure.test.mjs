@@ -28,3 +28,21 @@ for (const [lang, file] of Object.entries(pages)) {
     assert.doesNotMatch(readDist(file), /class="badge"[^>]*>\s*<svg/);
   });
 }
+
+// ---------- Task 3: copy keys and header ----------
+for (const [lang, file] of Object.entries(pages)) {
+  test(`${lang}: header nav order is safety, features, faq`, () => {
+    const nav = readDist(file).match(/<nav class="nav"[\s\S]*?<\/nav>/)[0];
+    const ids = [...nav.matchAll(/href="[^"]*#([\w-]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(ids, ['safety', 'features', 'faq']);
+  });
+}
+
+test('ui.ts has non-empty hero keys in both languages', async () => {
+  const { ui } = await import('../src/i18n/ui.ts');
+  for (const lang of ['en', 'km']) {
+    for (const key of ['hero.title.lead', 'hero.title.accent', 'hero.bubble.in', 'hero.bubble.out', 'hero.safetyLink']) {
+      assert.ok(ui[lang][key]?.trim(), `${lang} ${key} missing`);
+    }
+  }
+});
