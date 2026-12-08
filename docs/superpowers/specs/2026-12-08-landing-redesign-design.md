@@ -109,9 +109,16 @@ The owner picked approach 1.
      Foldable). Required for accessibility (WCAG 2.2.2): a pause/play button; autoplay pauses while
      the pointer or keyboard focus is inside; no autoplay with reduced motion; five small dots show
      progress and jump to a screen. Autoplay only runs while the gallery is on screen.
-   - A small secondary switch picks the **device**: Phone, Tablet, Foldable. Phone = the iPhone set in
-     `src/assets/screens/`; Tablet = the iPad set; Foldable = the iPhone Duo folded set (the only
-     foldable set with all five screens). Sources: `../design/screenshots/{ipad,duo-outer}/`.
+   - **Six device variants (owner change, 2026-12-08):** iPhone, Android phone, iPad, Android tablet,
+     iPhone Duo (folded) and Android foldable. Chosen with two small switches, **iOS | Android** and
+     **Phone | Tablet | Foldable**, so it fits at 320px. Changing either switch counts as a device
+     switch (next screen, loop continues). Sources: `src/assets/screens/` (iPhone),
+     `../design/screenshots/{android,ipad,android-tablet,duo-outer}/`, and for the Android foldable
+     `android-fold-square/` (1:1 unfolded) — Profile and Privacy were missing there and are captured fresh
+     from the `Nomi_Fold11` emulator if possible, otherwise taken from `android-fold-inner`/`-outer`.
+   - **Only the screens slide; the text cross-fades in place** (owner change, 2026-12-08). Each slide
+     keeps its own text for screen readers; the visible caption is a separate decorative stack that
+     fades between screens.
    - Only the visible device/screen image loads; others load when chosen.
    - Without JS: no tabs or switch; the five screens show as a simple stacked list (text + phone
      screenshot), so nothing is lost.
