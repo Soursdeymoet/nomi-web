@@ -65,3 +65,16 @@ for (const [lang, file] of Object.entries(pages)) {
     assert.match(hero(), /<img[^>]*discovery[^>]*fetchpriority="high"|<img[^>]*fetchpriority="high"[^>]*discovery/);
   });
 }
+
+// ---------- Task 5: order and safety cards ----------
+for (const [lang, file] of Object.entries(pages)) {
+  test(`${lang}: sections in order top, safety, how, features, faq, download`, () => {
+    const main = readDist(file);
+    const ids = [...main.matchAll(/<section[^>]*id="([\w-]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(ids, ['top', 'safety', 'how', 'features', 'faq', 'download']);
+  });
+  test(`${lang}: safety has five cards`, () => {
+    const safety = readDist(file).match(/<section[^>]*id="safety"[\s\S]*?<\/section>/)[0];
+    assert.equal((safety.match(/<li class="card"/g) ?? []).length, 5);
+  });
+}

@@ -36,9 +36,20 @@ const features = [
   body: t(`features.${f.key}.body` as UiKey),
 }));
 
-const safety = [1, 2, 3, 4, 5].map((n) => ({
+// Line icons (24px grid, stroked with currentColor) for the five safety items, in order:
+// approximate location, who can reach you, block, approved devices, adults only.
+const stroke = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+const safetyIcons = [
+  `<path ${stroke} d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle ${stroke} cx="12" cy="9.5" r="2.5"/>`,
+  `<path ${stroke} d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z"/><path ${stroke} d="M9 12l2 2 4-4"/>`,
+  `<circle ${stroke} cx="12" cy="12" r="8.5"/><path ${stroke} d="M6 6l12 12"/>`,
+  `<rect ${stroke} x="7" y="2.5" width="10" height="19" rx="2.5"/><path ${stroke} d="M10 12.5l1.5 1.5 3-3"/>`,
+  `<circle ${stroke} cx="12" cy="12" r="8.5"/><text x="12" y="15.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor">18+</text>`,
+];
+const safety = [1, 2, 3, 4, 5].map((n, i) => ({
   title: t(`safety.${n}.title` as UiKey),
   body: t(`safety.${n}.body` as UiKey),
+  icon: safetyIcons[i],
 }));
 
 const faq = [1, 2, 3, 4, 5].map((n) => ({
@@ -61,8 +72,31 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
   </div>
 </section>
 
+<!-- Safety: second on the page, because it is the first worry of the people Nomi is for. -->
+<section id="safety" class="section safety">
+  <div class="container">
+    <h2 class="section-title">{t('safety.title')}</h2>
+    <p class="section-subtitle">{t('safety.subtitle')}</p>
+    <ul class="safety-cards">
+      {
+        safety.map((s) => (
+          <li class="card">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" set:html={s.icon} />
+            </span>
+            <div>
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
 <!-- How it works -->
-<section class="section how">
+<section id="how" class="section how">
   <div class="container">
     <h2 class="section-title">{t('how.title')}</h2>
     <ol class="steps">
@@ -96,32 +130,6 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
         ))
       }
     </div>
-  </div>
-</section>
-
-<!-- Safety -->
-<section id="safety" class="section safety">
-  <div class="container safety-inner">
-    <div>
-      <h2 class="section-title left">{t('safety.title')}</h2>
-      <p class="section-subtitle left">{t('safety.subtitle')}</p>
-      <ul class="safety-list">
-        {
-          safety.map((s) => (
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5" />
-              </svg>
-              <div>
-                <h3>{s.title}</h3>
-                <p>{s.body}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-    <PhoneFrame src={privacy} alt={t('phone.alt.privacy')} width={280} />
   </div>
 </section>
 
@@ -277,45 +285,57 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
   .safety {
     background: var(--surface-2);
   }
-  .safety-inner {
-    display: grid;
-    grid-template-columns: 1.3fr 1fr;
-    gap: 48px;
-    align-items: center;
-    justify-items: center;
-  }
-  .left {
-    text-align: left;
-    margin-left: 0;
-  }
-  .safety-list {
+  .safety-cards {
     list-style: none;
     padding: 0;
     margin: 0;
     display: grid;
-    gap: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
   }
-  .safety-list li {
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+    padding: 20px;
+  }
+  .safety-cards .card {
     display: flex;
     gap: 14px;
+    align-items: flex-start;
   }
-  .safety-list svg {
+  .icon {
     flex: none;
-    width: 28px;
-    height: 28px;
-    padding: 4px;
-    border-radius: 50%;
-    color: #fff;
-    background: var(--pink-solid);
-    margin-top: 2px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--pink-soft);
+    color: var(--pink-strong);
   }
-  .safety-list h3 {
-    font-size: 18px;
-    margin-bottom: 2px;
+  .icon svg {
+    width: 22px;
+    height: 22px;
   }
-  .safety-list p {
+  .safety-cards h3 {
+    font-size: 17px;
+    margin-bottom: 4px;
+  }
+  .safety-cards p {
     color: var(--ink-2);
+    font-size: 15px;
     margin: 0;
+  }
+  @media (max-width: 1023px) {
+    .safety-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .safety-cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   /* FAQ */
@@ -377,8 +397,7 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
 
   @media (max-width: 860px) {
     .hero-inner,
-    .feature,
-    .safety-inner {
+    .feature {
       grid-template-columns: minmax(0, 1fr);
     }
     .hero {

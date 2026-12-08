@@ -177,3 +177,14 @@ for (const path of PATHS) {
       assert.deepEqual(out, []);
     }));
 }
+
+// ---------- Task 5: safety cards ----------
+for (const [width, cols] of [[390, 1], [768, 2], [1440, 3]]) {
+  test(`/ @${width}: safety cards in ${cols} column(s)`, () =>
+    withPage({ path: '/', width }, async (page) => {
+      const lefts = await page.evaluate(() =>
+        [...new Set([...document.querySelectorAll('.safety-cards > li')].map((li) => Math.round(li.getBoundingClientRect().left)))],
+      );
+      assert.equal(lefts.length, cols, `lefts ${lefts}`);
+    }));
+}
