@@ -16,7 +16,6 @@ const en = {
   'nav.faq': 'FAQ',
   'nav.download': 'Get the app',
 
-  'hero.eyebrow': 'Now in Phnom Penh',
   'hero.title': 'Meet real people near you',
   'hero.title.lead': 'Meet real people',
   'hero.title.accent': 'near you',
@@ -127,7 +126,6 @@ const km: Record<keyof typeof en, string> = {
   'nav.faq': 'សំណួរ',
   'nav.download': 'ទាញយកកម្មវិធី',
 
-  'hero.eyebrow': 'មាននៅភ្នំពេញហើយ',
   'hero.title': 'ជួបមនុស្សពិតៗនៅក្បែរអ្នក',
   // Draft Khmer: needs native speaker review (hero.title.*, hero.bubble.*, hero.safetyLink, hero.duo.alt, hero.chat.alt).
   'hero.title.lead': 'ជួបមនុស្សពិតៗ',

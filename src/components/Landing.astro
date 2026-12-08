@@ -46,7 +46,6 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
 <section id="top" class="hero">
   <div class="container hero-inner">
     <div class="hero-copy">
-      <p class="eyebrow" data-hero style="--d:0.05s"><span class="live" aria-hidden="true"></span>{t('hero.eyebrow')}</p>
       <h1 data-hero style="--d:0.15s">
         {t('hero.title.lead')} <span class="accent">{t('hero.title.accent')}<svg class="swash" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C 50 4, 120 4, 196 10" pathLength="100" /></svg></span>
       </h1>
@@ -151,14 +150,6 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
   .hero-copy {
     padding-bottom: 80px;
   }
-  .eyebrow {
-    color: var(--pink-strong);
-    background: var(--pink-soft);
-    font-weight: 600;
-    font-size: 14px;
-    padding: 4px 12px;
-    border-radius: 999px;
-  }
   h1 {
     font-size: clamp(38px, 5.6vw, 64px);
     font-weight: 700;
@@ -191,28 +182,6 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
     stroke-linecap: round;
     opacity: 0.5;
   }
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-  /* "Live" dot: the same green as the app's online indicator. */
-  .live {
-    position: relative;
-    flex: none;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #1f8a64;
-  }
-  .live::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: inherit;
-    opacity: 0;
-  }
   .safety-link .arrow {
     display: inline-block;
   }
@@ -220,9 +189,6 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
     :global(.motion-ready) .swash path {
       stroke-dasharray: 100;
       animation: swash-draw 0.9s cubic-bezier(0.6, 0.1, 0.2, 1) 1s both;
-    }
-    .live::after {
-      animation: live-ping 2.4s ease-out 1.6s infinite;
     }
     .safety-link .arrow {
       animation: nudge 2.4s ease-in-out 2.5s infinite;
@@ -234,17 +200,6 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
     }
     to {
       stroke-dashoffset: 0;
-    }
-  }
-  @keyframes live-ping {
-    0% {
-      transform: scale(1);
-      opacity: 0.6;
-    }
-    70%,
-    100% {
-      transform: scale(3);
-      opacity: 0;
     }
   }
   @keyframes nudge {

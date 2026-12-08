@@ -816,7 +816,7 @@ for (const path of PATHS) {
         assert.ok(running.length > 0, 'float / live dot keep going');
         assert.deepEqual(running.filter((a) => !a.infinite), [], 'entrance animations finished');
         const opacities = await page.$$eval('.hero [data-hero]', (els) => els.map((e) => getComputedStyle(e).opacity));
-        assert.ok(opacities.length >= 5 && opacities.every((o) => o === '1'), `hero copy opacities ${opacities}`);
+        assert.ok(opacities.length >= 4 && opacities.every((o) => o === '1'), `hero copy opacities ${opacities}`);
       }));
   }
 

@@ -194,8 +194,10 @@ Khmer versions are drafts; flag them for native review in the hand-off.
   with a punch-hole camera. Kept flat-tilted, no 3D turn.
 - Hero comes alive (owner: "I see the vision"): copy rises in line by line, a hand-drawn underline
   draws under the accent, phones rise and settle into their tilt then float slowly, the two bubbles
-  type ("…") then send one after the other, a live dot pulses on the eyebrow, the safety arrow
+  type ("…") then send one after the other, the safety arrow
   nudges, phones drift toward the mouse on desktop. Reduced motion / no JS: final state, still.
+- No "Now in Phnom Penh" badge above the headline (owner removed it; the FAQ still says Nomi is
+  starting in Phnom Penh).
 - Logo is a drawn wordmark (owner picked option 1 of three, after viewers read "N Nomi" as
   "nnomi"): "Nomi" in the N mark's 128-unit round stroke, the pink N keeping its tail and sparkle,
   "omi" in ink. The bare N mark stays for the favicon and app icon.

@@ -61,6 +61,9 @@ for (const [lang, file] of Object.entries(pages)) {
     assert.equal(bubbles.length, 2);
     for (const b of bubbles) assert.match(b, /aria-hidden="true"/);
   });
+  test(`${lang}: hero has no location badge (owner removed it)`, () => {
+    assert.doesNotMatch(hero(), /class="eyebrow|class="live"|Phnom Penh|ភ្នំពេញ/);
+  });
   test(`${lang}: hero links to #safety and loads the Duo screen eagerly`, () => {
     assert.match(hero(), /<a[^>]*class="safety-link"[^>]*href="#safety"|<a[^>]*href="#safety"[^>]*class="safety-link"/);
     assert.match(hero(), /<img[^>]*nearby[^>]*fetchpriority="high"|<img[^>]*fetchpriority="high"[^>]*nearby/);
