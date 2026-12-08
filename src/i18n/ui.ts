@@ -64,7 +64,9 @@ const en = {
   'gallery.device.tablet': 'Tablet',
   'gallery.device.foldable': 'Foldable',
   'gallery.pause': 'Pause slideshow',
-  'gallery.play': 'Play slideshow',
+  'gallery.platform.label': 'Platform',
+  'gallery.platform.ios': 'iOS',
+  'gallery.platform.android': 'Android',
   'gallery.goTo': 'Show',
 
   'safety.title': 'Your privacy stays in your hands',
@@ -172,7 +174,9 @@ const km: Record<keyof typeof en, string> = {
   'gallery.device.tablet': 'ថេប្លេត',
   'gallery.device.foldable': 'ទូរសព្ទបត់',
   'gallery.pause': 'ផ្អាកការបង្ហាញ',
-  'gallery.play': 'បន្តការបង្ហាញ',
+  'gallery.platform.label': 'ប្រព័ន្ធ',
+  'gallery.platform.ios': 'iOS',
+  'gallery.platform.android': 'Android',
   'gallery.goTo': 'បង្ហាញ',
 
   'safety.title': 'ឯកជនភាពរបស់អ្នក ស្ថិតក្នុងដៃអ្នក',

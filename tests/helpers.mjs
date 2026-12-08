@@ -1,6 +1,6 @@
 // Shared helpers for the node:test suites. Run `astro build` before the tests (npm test does).
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -66,6 +66,8 @@ export async function startPreview() {
       try {
         process.kill(-proc.pid);
       } catch {}
+      // `astro preview` may detach its own server; make sure nothing keeps the port.
+      spawnSync('pkill', ['-f', `astro preview --port ${PORT}`]);
     },
   };
 }

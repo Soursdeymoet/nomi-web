@@ -82,19 +82,27 @@ for (const [lang, file] of Object.entries(pages)) {
 // ---------- Task 6/6c: screen gallery (auto-advancing carousel) ----------
 for (const [lang, file] of Object.entries(pages)) {
   const features = () => readDist(file).match(/<section[^>]*id="features"[\s\S]*?<\/section>/)?.[0] ?? '';
-  test(`${lang}: gallery has 5 slides and 15 device figures, no tabs`, () => {
+  test(`${lang}: gallery has 5 slides and 30 device figures, no tabs`, () => {
     const f = features();
     assert.match(f, /aria-roledescription="carousel"/);
     assert.equal((f.match(/aria-roledescription="slide"/g) ?? []).length, 5);
-    assert.equal((f.match(/<figure[^>]*data-device="(phone|tablet|foldable)"/g) ?? []).length, 15);
+    assert.equal((f.match(/<figure[^>]*data-device="(ios|android)-(phone|tablet|foldable)"/g) ?? []).length, 30);
     assert.doesNotMatch(f, /role="tab"/);
   });
-  test(`${lang}: gallery has a device switch, a pause button and five dots`, () => {
+  test(`${lang}: gallery has platform + form switches, a pause button and five dots`, () => {
     const f = features();
-    const group = f.match(/<div[^>]*role="group"[^>]*class="devices"[\s\S]*?<\/div>|<div[^>]*class="devices"[^>]*role="group"[\s\S]*?<\/div>/)?.[0] ?? '';
-    assert.equal((group.match(/aria-pressed=/g) ?? []).length, 3);
+    assert.equal((f.match(/<button[^>]*data-platform-button=[^>]*aria-pressed=|<button[^>]*aria-pressed=[^>]*data-platform-button=/g) ?? []).length, 2);
+    assert.equal((f.match(/<button[^>]*data-form-button=[^>]*aria-pressed=|<button[^>]*aria-pressed=[^>]*data-form-button=/g) ?? []).length, 3);
     assert.match(f, /<button[^>]*data-pause/);
     assert.equal((f.match(/<button[^>]*data-dot=/g) ?? []).length, 5);
+  });
+  test(`${lang}: five fading captions outside the sliding track, hidden from screen readers`, () => {
+    const f = features();
+    const captions = f.match(/<div[^>]*class="captions"[^>]*>/)?.[0] ?? '';
+    assert.match(captions, /aria-hidden="true"/);
+    assert.equal((f.match(/<div[^>]*class="caption"/g) ?? []).length, 5);
+    const track = f.match(/<div[^>]*class="track"[\s\S]*$/)[0];
+    assert.doesNotMatch(track.split('class="dots')[0], /class="caption"/, 'captions must not slide with the track');
   });
   test(`${lang}: old alternating feature articles are gone`, () => {
     assert.doesNotMatch(readDist(file), /<article[^>]*class="feature/);

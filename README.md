@@ -38,14 +38,20 @@ both languages and both color schemes, plus the gallery, motion and reduced-moti
 - `src/i18n/ui.ts`: all landing-page copy, English and Khmer
 - `src/components/Landing.astro`: landing page sections (hero → safety → how it works → gallery → FAQ → download)
 - `src/components/HeroVisual.astro`: tilted phones and chat bubbles in the hero
-- `src/components/ScreenGallery.astro` + `src/scripts/gallery.ts`: the auto-advancing screen carousel with
-  the Phone / Tablet / Foldable switch (pause button, dots, reduced-motion aware)
+- `src/components/ScreenGallery.astro` + `src/scripts/gallery.ts`: the auto-advancing screen carousel
+  (screens slide, captions fade) with iOS | Android and Phone | Tablet | Foldable switches; pause
+  button, dots, pauses off screen / in background tabs / on hover / on keyboard focus, no autoplay
+  with reduced motion
 - `src/scripts/reveal.ts`: gentle entrance motion (`motion` package, vanilla, ~3.6 KB gzipped)
 - `src/assets/badges/`: official store badges. Apple has no Khmer badge, so `/km` uses Apple's English
   badge next to Google's Khmer one
 - `src/pages/*.astro`: legal and support pages (English only)
-- `src/assets/screens/`: raw iOS screenshots copied from `nomi-app/store/raw/ios`; `tablet/` (iPad) and
-  `foldable/` (iPhone Duo, folded) come from `../design/screenshots/`
+- `src/assets/screens/<device>/`: one folder per gallery device (`ios`, `android`, `ipad`,
+  `android-tablet`, `duo`, `android-foldable`), five screens each, from `nomi-app/store/raw/` via
+  `../design/screenshots/`. `android-foldable/profile.png` and `privacy.png` were captured on
+  8 Dec 2026 from the `Nomi_Fold11` emulator (unfolded 1:1, Dev build, demo status bar) because the
+  store set only had them in other fold shapes; copy them to `nomi-app/store/raw/android-fold-square/`
+  if the store listing should use them too
 - `public/`: favicons and `og-image.png` (copied from `nomi-app/store`)
 
 **Khmer strings that still need a native speaker's review:** `hero.title.lead`, `hero.title.accent`,

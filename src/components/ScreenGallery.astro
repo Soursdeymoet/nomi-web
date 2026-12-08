@@ -1,26 +1,11 @@
 ---
-// Features as one gallery: tabs pick a screen, a small switch picks the device.
-// Without JS, every screen is listed (text + phone screenshot) and the controls are hidden.
+// Features as one carousel: screens slide sideways on their own and loop; the caption beside them
+// cross-fades in place. Two small switches pick the device (iOS | Android × Phone | Tablet | Foldable).
+// Without JS, every screen is listed (text + iPhone screenshot) and the controls are hidden.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import PhoneFrame from './PhoneFrame.astro';
 import { useTranslations, type Lang, type UiKey } from '../i18n/ui';
-
-import phoneDiscovery from '../assets/screens/discovery.png';
-import phoneLookingFor from '../assets/screens/looking-for.png';
-import phoneChat from '../assets/screens/chat.png';
-import phoneProfile from '../assets/screens/profile.png';
-import phonePrivacy from '../assets/screens/privacy.png';
-import tabletDiscovery from '../assets/screens/tablet/discovery.png';
-import tabletLookingFor from '../assets/screens/tablet/looking-for.png';
-import tabletChat from '../assets/screens/tablet/chat.png';
-import tabletProfile from '../assets/screens/tablet/profile.png';
-import tabletPrivacy from '../assets/screens/tablet/privacy.png';
-import foldDiscovery from '../assets/screens/foldable/discovery.png';
-import foldLookingFor from '../assets/screens/foldable/looking-for.png';
-import foldChat from '../assets/screens/foldable/chat.png';
-import foldProfile from '../assets/screens/foldable/profile.png';
-import foldPrivacy from '../assets/screens/foldable/privacy.png';
 
 interface Props {
   lang: Lang;
@@ -28,64 +13,104 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-
-type Screen = { key: string; alt: UiKey; phone: ImageMetadata; tablet: ImageMetadata; foldable: ImageMetadata };
-const screens: Screen[] = [
-  { key: 'discover', alt: 'phone.alt.discovery', phone: phoneDiscovery, tablet: tabletDiscovery, foldable: foldDiscovery },
-  { key: 'lookingFor', alt: 'phone.alt.lookingFor', phone: phoneLookingFor, tablet: tabletLookingFor, foldable: foldLookingFor },
-  { key: 'chat', alt: 'phone.alt.chat', phone: phoneChat, tablet: tabletChat, foldable: foldChat },
-  { key: 'profile', alt: 'phone.alt.profile', phone: phoneProfile, tablet: tabletProfile, foldable: foldProfile },
-  { key: 'privacy', alt: 'phone.alt.privacy', phone: phonePrivacy, tablet: tabletPrivacy, foldable: foldPrivacy },
-];
-const devices = ['phone', 'tablet', 'foldable'] as const;
 const label = (k: string) => t(k as UiKey);
+
+// src/assets/screens/<folder>/<screen>.png, one folder per device.
+const shots = import.meta.glob<{ default: ImageMetadata }>('../assets/screens/*/*.png', { eager: true });
+const shot = (folder: string, file: string) => shots[`../assets/screens/${folder}/${file}.png`].default;
+
+const screens = [
+  { key: 'discover', file: 'discovery', alt: 'phone.alt.discovery' },
+  { key: 'lookingFor', file: 'looking-for', alt: 'phone.alt.lookingFor' },
+  { key: 'chat', file: 'chat', alt: 'phone.alt.chat' },
+  { key: 'profile', file: 'profile', alt: 'phone.alt.profile' },
+  { key: 'privacy', file: 'privacy', alt: 'phone.alt.privacy' },
+] as const;
+
+// `frame` picks the bezel: phones use PhoneFrame; the rest a plain rounded frame of this width.
+const devices = [
+  { id: 'ios-phone', folder: 'ios', frame: 'phone' },
+  { id: 'android-phone', folder: 'android', frame: 'phone' },
+  { id: 'ios-tablet', folder: 'ipad', frame: 'tablet' },
+  { id: 'android-tablet', folder: 'android-tablet', frame: 'tablet' },
+  { id: 'ios-foldable', folder: 'duo', frame: 'duo' },
+  { id: 'android-foldable', folder: 'android-foldable', frame: 'square' },
+] as const;
+const frameWidth = { tablet: 420, duo: 380, square: 460 } as const;
+
+const platforms = ['ios', 'android'] as const;
+const forms = ['phone', 'tablet', 'foldable'] as const;
 ---
 
-<section id="features" class="section gallery" data-gallery data-active-device="phone" data-current="0">
+<section id="features" class="section gallery" data-gallery data-platform="ios" data-form="phone" data-current="0">
   <div class="container">
     <h2 class="section-title" data-reveal>{t('features.title')}</h2>
 
     <div class="carousel" role="region" aria-roledescription="carousel" aria-label={t('features.title')}>
       <div class="controls">
-        <div class="devices" role="group" aria-label={t('gallery.device.label')}>
+        <div class="switch" role="group" aria-label={t('gallery.platform.label')}>
           {
-            devices.map((d, i) => (
-              <button type="button" data-device-button={d} aria-pressed={i === 0 ? 'true' : 'false'}>
-                {label(`gallery.device.${d}`)}
+            platforms.map((p, i) => (
+              <button type="button" data-platform-button={p} aria-pressed={i === 0 ? 'true' : 'false'}>
+                {label(`gallery.platform.${p}`)}
+              </button>
+            ))
+          }
+        </div>
+        <div class="switch" role="group" aria-label={t('gallery.device.label')}>
+          {
+            forms.map((f, i) => (
+              <button type="button" data-form-button={f} aria-pressed={i === 0 ? 'true' : 'false'}>
+                {label(`gallery.device.${f}`)}
               </button>
             ))
           }
         </div>
       </div>
 
-      <div class="viewport">
-        <div class="track" aria-live="off">
+      <div class="stage">
+        <!-- What sighted visitors read: fades in place. Screen readers get the same text in each slide. -->
+        <div class="captions" aria-hidden="true">
           {
             screens.map((s, i) => (
-              <div class="slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${screens.length}`} data-key={s.key}>
-                <div class="slide-copy">
-                  <p class="slide-label">{label(`gallery.tab.${s.key}`)}</p>
-                  <h3>{label(`features.${s.key}.title`)}</h3>
-                  <p>{label(`features.${s.key}.body`)}</p>
-                </div>
-                <div class="slide-visual">
-                  <figure data-device="phone">
-                    <PhoneFrame src={s.phone} alt={t(s.alt)} width={260} />
-                  </figure>
-                  <figure data-device="tablet">
-                    <div class="frame frame-tablet">
-                      <Image src={s.tablet} alt={t(s.alt)} width={420} densities={[1, 2]} loading="lazy" />
-                    </div>
-                  </figure>
-                  <figure data-device="foldable">
-                    <div class="frame frame-foldable">
-                      <Image src={s.foldable} alt={t(s.alt)} width={380} densities={[1, 2]} loading="lazy" />
-                    </div>
-                  </figure>
-                </div>
+              <div class="caption" data-key={s.key} data-active={i === 0 ? '' : undefined}>
+                <p class="slide-label">{label(`gallery.tab.${s.key}`)}</p>
+                <h3>{label(`features.${s.key}.title`)}</h3>
+                <p>{label(`features.${s.key}.body`)}</p>
               </div>
             ))
           }
+        </div>
+
+        <div class="viewport">
+          <div class="track" aria-live="off">
+            {
+              screens.map((s, i) => (
+                <div class="slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${screens.length}`} data-key={s.key}>
+                  <div class="slide-copy">
+                    <p class="slide-label">{label(`gallery.tab.${s.key}`)}</p>
+                    <h3>{label(`features.${s.key}.title`)}</h3>
+                    <p>{label(`features.${s.key}.body`)}</p>
+                  </div>
+                  <div class="slide-visual">
+                    {
+                      devices.map((d) => (
+                        <figure data-device={d.id}>
+                          {d.frame === 'phone' ? (
+                            <PhoneFrame src={shot(d.folder, s.file)} alt={t(s.alt)} width={260} />
+                          ) : (
+                            <div class={`frame frame-${d.frame}`}>
+                              <Image src={shot(d.folder, s.file)} alt={t(s.alt)} width={frameWidth[d.frame]} densities={[1, 2]} loading="lazy" />
+                            </div>
+                          )}
+                        </figure>
+                      ))
+                    }
+                  </div>
+                </div>
+              ))
+            }
+          </div>
         </div>
       </div>
 
@@ -104,7 +129,7 @@ const label = (k: string) => t(k as UiKey);
             ))
           }
         </div>
-        <button type="button" class="pause" data-pause aria-pressed="false" data-label-pause={t('gallery.pause')} data-label-play={t('gallery.play')} aria-label={t('gallery.pause')}>
+        <button type="button" class="pause" data-pause aria-pressed="false" aria-label={t('gallery.pause')}>
           <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
           <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z" /></svg>
         </button>
@@ -126,8 +151,9 @@ const label = (k: string) => t(k as UiKey);
     margin: 0;
   }
 
-  /* ---- Without JS: a plain list of screens, phone screenshots only. ---- */
-  .controls {
+  /* ---- Without JS: a plain list of screens, iPhone screenshots only. ---- */
+  .controls,
+  .captions {
     display: none;
   }
   .slide {
@@ -138,54 +164,88 @@ const label = (k: string) => t(k as UiKey);
     text-align: center;
     margin-top: 56px;
   }
-  .gallery figure:not([data-device='phone']) {
+  .gallery figure:not([data-device='ios-phone']) {
     display: none;
   }
 
-  /* ---- With JS: one slide at a time, sliding sideways, one device at a time. ---- */
+  /* ---- With JS: screens slide, the caption fades, one device at a time. ---- */
   :global(.js) .controls {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    gap: 12px;
-  }
-  :global(.js) .dots-row {
-    margin-top: -40px;
+    gap: 10px;
   }
   :global(.js) .controls:first-child {
     margin-top: 28px;
   }
-  :global(.js) .viewport {
+  :global(.js) .dots-row {
+    margin-top: 8px;
+  }
+  :global(.js) .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 48px;
+    max-width: 920px;
+    margin: 24px auto 0;
+  }
+
+  /* Captions: stacked in one grid cell, only the active one visible. */
+  :global(.js) .captions {
+    display: grid;
+  }
+  .caption {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+  }
+  .caption[data-active] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.45s ease 0.15s, visibility 0s;
+  }
+  /* The slide's own copy is for screen readers once the captions take over. */
+  :global(.js) .slide-copy {
+    position: absolute;
+    width: 1px;
+    height: 1px;
     overflow: hidden;
-    /* Room for the device shadows inside the clipped window. */
-    padding: 8px 4px 72px;
-    margin: 0 -4px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Clip sideways only, so device shadows can spill above and below. */
+  :global(.js) .viewport {
+    overflow-x: clip;
+    overflow-y: visible;
   }
   :global(.js) .track {
     display: flex;
+    align-items: center;
     transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  /* Side padding keeps each device and its shadow inside its own slide, so neighbours never peek in. */
   :global(.js) .slide {
     flex: 0 0 100%;
-    margin-top: 24px;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    justify-items: start;
-    text-align: start;
-    gap: 48px;
-    /* Full-width slides (so translateX(-100%) lands exactly), content centered within 920px. */
-    padding-inline: max(0px, calc((100% - 920px) / 2));
+    margin-top: 0;
+    position: relative;
+    padding: 8px 44px 48px;
   }
   :global(.js) .gallery figure {
     display: none;
   }
-  :global(.js) .gallery[data-active-device='phone'] figure[data-device='phone'],
-  :global(.js) .gallery[data-active-device='tablet'] figure[data-device='tablet'],
-  :global(.js) .gallery[data-active-device='foldable'] figure[data-device='foldable'] {
+  :global(.js) .gallery[data-platform='ios'][data-form='phone'] figure[data-device='ios-phone'],
+  :global(.js) .gallery[data-platform='ios'][data-form='tablet'] figure[data-device='ios-tablet'],
+  :global(.js) .gallery[data-platform='ios'][data-form='foldable'] figure[data-device='ios-foldable'],
+  :global(.js) .gallery[data-platform='android'][data-form='phone'] figure[data-device='android-phone'],
+  :global(.js) .gallery[data-platform='android'][data-form='tablet'] figure[data-device='android-tablet'],
+  :global(.js) .gallery[data-platform='android'][data-form='foldable'] figure[data-device='android-foldable'] {
     display: block;
   }
 
-  .devices {
+  .switch {
     display: flex;
     gap: 4px;
     padding: 5px;
@@ -193,7 +253,7 @@ const label = (k: string) => t(k as UiKey);
     background: var(--card);
     box-shadow: var(--shadow-soft);
   }
-  .devices button,
+  .switch button,
   .pause,
   .dots button {
     font: inherit;
@@ -201,9 +261,9 @@ const label = (k: string) => t(k as UiKey);
     border: 0;
     background: transparent;
   }
-  .devices button {
+  .switch button {
     min-height: 44px;
-    padding: 0 18px;
+    padding: 0 16px;
     border-radius: 999px;
     font-size: 15px;
     font-weight: 600;
@@ -211,7 +271,7 @@ const label = (k: string) => t(k as UiKey);
     white-space: nowrap;
     transition: background-color 0.15s ease, color 0.15s ease;
   }
-  .devices button[aria-pressed='true'] {
+  .switch button[aria-pressed='true'] {
     background: var(--pink-solid);
     color: #fff;
   }
@@ -269,19 +329,22 @@ const label = (k: string) => t(k as UiKey);
     font-size: 14px;
     font-weight: 600;
   }
+  .caption h3,
   .slide-copy h3 {
     font-size: clamp(24px, 3vw, 32px);
   }
+  .caption p:last-child,
   .slide-copy p:last-child {
     color: var(--ink-2);
     font-size: 18px;
     max-width: 440px;
   }
   .slide-visual {
-    justify-self: center;
+    display: flex;
+    justify-content: center;
   }
 
-  /* Tablet and foldable: a plain rounded bezel, no notch. */
+  /* Tablets and foldables: a plain rounded bezel, no notch. */
   .frame {
     padding: 10px;
     background: #111;
@@ -297,18 +360,22 @@ const label = (k: string) => t(k as UiKey);
   .frame-tablet {
     width: min(420px, 100%);
   }
-  .frame-foldable {
+  .frame-duo {
     width: min(380px, 100%);
+  }
+  .frame-square {
+    width: min(440px, 100%);
   }
 
   @media (max-width: 860px) {
-    :global(.js) .slide {
+    :global(.js) .stage {
       grid-template-columns: minmax(0, 1fr);
-      gap: 20px;
-      text-align: center;
-      justify-items: center;
-      padding-inline: 0;
+      gap: 16px;
     }
+    .caption {
+      text-align: center;
+    }
+    .caption p:last-child,
     .slide-copy p:last-child {
       font-size: 16px;
       margin-inline: auto;
@@ -316,16 +383,30 @@ const label = (k: string) => t(k as UiKey);
     .slide-visual :global(.phone) {
       --pw: min(220px, 62vw);
     }
-    .frame-tablet {
-      width: min(340px, 86vw);
+    :global(.js) .slide {
+      padding-inline: 24px;
     }
-    .frame-foldable {
-      width: min(300px, 78vw);
+    /* A tighter shadow on phones, where the frame nearly fills the slide. */
+    .frame {
+      box-shadow:
+        0 0 0 2px #2a2a2e,
+        0 18px 24px -16px rgb(212 42 87 / 0.35);
+    }
+    .frame-tablet {
+      width: min(340px, 100%);
+    }
+    .frame-duo {
+      width: min(300px, 100%);
+    }
+    .frame-square {
+      width: min(340px, 100%);
     }
   }
   @media (prefers-reduced-motion: reduce) {
     :global(.js) .track,
-    .devices button,
+    .caption,
+    .caption[data-active],
+    .switch button,
     .dots span {
       transition: none;
     }
