@@ -25,16 +25,32 @@ npm run dev        # http://localhost:4321
 npx astro check    # type-check
 npm run build      # -> dist/
 npm run preview
+npm test           # build, then contrast + built-HTML + real-browser layout tests
 ```
+
+The layout tests drive your installed Google Chrome through `puppeteer-core` (no browser download).
+Set `CHROME_PATH` if Chrome lives somewhere else. They check every page width from 320 to 1440px, in
+both languages and both color schemes, plus the gallery, motion and reduced-motion behavior.
 
 ## Where things live
 
 - `src/config/site.ts`: store links, support email, operator name, social links (TODOs here)
 - `src/i18n/ui.ts`: all landing-page copy, English and Khmer
-- `src/components/Landing.astro`: landing page sections
+- `src/components/Landing.astro`: landing page sections (hero → safety → how it works → gallery → FAQ → download)
+- `src/components/HeroVisual.astro`: tilted phones and chat bubbles in the hero
+- `src/components/ScreenGallery.astro` + `src/scripts/gallery.ts`: the auto-advancing screen carousel with
+  the Phone / Tablet / Foldable switch (pause button, dots, reduced-motion aware)
+- `src/scripts/reveal.ts`: gentle entrance motion (`motion` package, vanilla, ~3.6 KB gzipped)
+- `src/assets/badges/`: official store badges. Apple has no Khmer badge, so `/km` uses Apple's English
+  badge next to Google's Khmer one
 - `src/pages/*.astro`: legal and support pages (English only)
-- `src/assets/screens/`: raw iOS screenshots copied from `nomi-app/store/raw/ios`
+- `src/assets/screens/`: raw iOS screenshots copied from `nomi-app/store/raw/ios`; `tablet/` (iPad) and
+  `foldable/` (iPhone Duo, folded) come from `../design/screenshots/`
 - `public/`: favicons and `og-image.png` (copied from `nomi-app/store`)
+
+**Khmer strings that still need a native speaker's review:** `hero.title.lead`, `hero.title.accent`,
+`hero.bubble.in`, `hero.bubble.out`, `hero.safetyLink`, `store.appStore.alt`, `store.play.alt`,
+`features.privacy.*`, `gallery.*` (marked with a comment in `src/i18n/ui.ts`).
 
 Colors come from `nomi-app/store/brand-kit` (Nomi Pink `#D42A57`); the font is Kantumruy Pro,
 the same as the app, self-hosted (covers Latin and Khmer).

@@ -371,3 +371,16 @@ for (const path of PATHS) {
       assert.deepEqual(await page.evaluate(hiddenMotion), []);
     }));
 }
+
+// ---------- Task 8: header at the smallest width ----------
+for (const path of PATHS) {
+  test(`${path} @320: header items stay on one line`, () =>
+    withPage({ path, width: 320 }, async (page) => {
+      const tall = await page.evaluate(() =>
+        ['.header .brand', '.header .lang', '.header .cta']
+          .map((s) => [s, document.querySelector(s).getBoundingClientRect().height])
+          .filter(([, h]) => h > 48),
+      );
+      assert.deepEqual(tall, []);
+    }));
+}

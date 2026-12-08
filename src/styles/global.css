@@ -99,6 +99,14 @@ h3 {
 
 p {
   margin: 0 0 1em;
+  /* Avoid a lone word on the last line. */
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 a {
