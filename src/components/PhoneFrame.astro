@@ -1,0 +1,43 @@
+---
+// A CSS-drawn phone around a raw app screenshot (store/raw/ios in the app repo).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  /** Rendered width in CSS pixels; images are generated at 2x for retina. */
+  width?: number;
+  eager?: boolean;
+}
+
+const { src, alt, width = 300, eager = false } = Astro.props;
+---
+
+<div class="phone" style={`--w:${width}px`}>
+  <Image
+    src={src}
+    alt={alt}
+    width={width}
+    densities={[1, 2]}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : 'auto'}
+  />
+</div>
+
+<style>
+  .phone {
+    width: min(var(--w), 78vw);
+    padding: 10px;
+    border-radius: calc(min(var(--w), 78vw) * 0.16);
+    background: #111;
+    box-shadow:
+      0 0 0 2px #2a2a2e,
+      0 30px 60px -20px rgb(212 42 87 / 0.35),
+      0 18px 36px -18px rgb(0 0 0 / 0.4);
+  }
+  .phone :global(img) {
+    width: 100%;
+    border-radius: calc(min(var(--w), 78vw) * 0.13);
+  }
+</style>

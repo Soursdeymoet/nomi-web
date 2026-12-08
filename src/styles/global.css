@@ -1,0 +1,164 @@
+/* Kantumruy Pro is the app's font; it covers both Latin and Khmer. Self-hosted via Fontsource. */
+@import '@fontsource-variable/kantumruy-pro';
+
+:root {
+  --pink: #d42a57;
+  --pink-dark: #8e1c3b;
+  --pink-soft: #fdeef2;
+  /* Fill behind white text: brand pink in both modes (4.9:1 with white). */
+  --pink-solid: #d42a57;
+  --pink-solid-hover: #8e1c3b;
+  /* Pink text on --pink-soft (AA at small sizes). */
+  --pink-strong: #8e1c3b;
+  --ink: #16161a;
+  --ink-2: #4a4a55;
+  --ink-3: #686872;
+  --line: #ececf0;
+  --surface: #ffffff;
+  --surface-2: #f6f6f8;
+  --radius: 20px;
+  --max: 1120px;
+  --font: 'Kantumruy Pro Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --pink: #ef5a82;
+    --pink-soft: #2a1219;
+    --pink-strong: #f27a9b;
+    --ink: #f4f4f6;
+    --ink-2: #c4c4cc;
+    --ink-3: #9a9aa4;
+    --line: #2a2a31;
+    --surface: #0f0f12;
+    --surface-2: #18181d;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--surface);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Khmer script needs more line height to fit subscripts and vowels. */
+:lang(km) body,
+body:lang(km) {
+  line-height: 1.85;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  margin: 0 0 0.5em;
+  letter-spacing: -0.01em;
+}
+
+:lang(km) h1,
+:lang(km) h2,
+:lang(km) h3 {
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+/* Khmer has no spaces between words; let long runs wrap instead of widening the page. */
+:lang(km) {
+  overflow-wrap: anywhere;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+a {
+  color: var(--pink);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.section {
+  padding: 96px 0;
+}
+
+.section-title {
+  font-size: clamp(28px, 4vw, 40px);
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 16px;
+}
+
+.section-subtitle {
+  text-align: center;
+  color: var(--ink-2);
+  max-width: 620px;
+  margin: 0 auto 48px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip-link:focus {
+  left: 16px;
+  top: 16px;
+  z-index: 100;
+  background: var(--surface);
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .section {
+    padding: 64px 0;
+  }
+}

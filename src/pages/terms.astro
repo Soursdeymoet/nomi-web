@@ -1,0 +1,63 @@
+---
+// DRAFT. Have the terms reviewed before setting draft={false}. The app shows terms
+// acceptance at sign-up; keep this page and that screen in step.
+import Legal from '../layouts/Legal.astro';
+import { site } from '../config/site';
+---
+
+<Legal title="Terms of Use" description="The rules for using Nomi." updated="8 December 2026">
+  <p>By creating an account or using Nomi you agree to these terms. If you do not agree, do not use Nomi.</p>
+
+  <h2>Who can use Nomi</h2>
+  <ul>
+    <li>You must be at least 18 years old.</li>
+    <li>You must give true information about yourself and use only one account.</li>
+    <li>You must not use Nomi if you have been removed from it before.</li>
+  </ul>
+
+  <h2>Your account</h2>
+  <p>You are responsible for what happens on your account. Keep your email account secure and tell us if you think someone else has access.</p>
+
+  <h2>What is not allowed</h2>
+  <p>There is no tolerance for objectionable content or abusive users. You must not:</p>
+  <ul>
+    <li>Harass, threaten, bully or hurt anyone, or encourage others to.</li>
+    <li>Post nudity, sexual content involving anyone under 18, hate speech, violence or illegal content.</li>
+    <li>Pretend to be someone else or create fake accounts.</li>
+    <li>Scam people, ask for money, or advertise and sell products or services.</li>
+    <li>Spam, or use bots, scrapers or other automated tools.</li>
+    <li>Share someone's private information without their permission.</li>
+  </ul>
+  <p>
+    You can block anyone, and report users or messages to us. We review reports and may remove content, and suspend or
+    delete accounts that break these rules, without notice.
+  </p>
+
+  <h2>Your content</h2>
+  <p>
+    You own the content you post. You give {site.operator} permission to store, display and send it so Nomi can work
+    (for example, showing your profile to other users and delivering your messages). This permission ends when you
+    delete the content or your account, except where others have already received it.
+  </p>
+
+  <h2>Meeting people</h2>
+  <p>
+    We do not run background checks on users. Be careful when talking to or meeting people: meet in public places, tell
+    a friend where you are going, and never send money to someone you have met on Nomi.
+  </p>
+
+  <h2>The service</h2>
+  <p>
+    Nomi is provided "as is". We may change, pause or stop features at any time. To the extent the law allows, we are
+    not responsible for how other users behave or for losses caused by using Nomi.
+  </p>
+
+  <h2>Ending your account</h2>
+  <p>You can <a href="/delete-account">delete your account</a> at any time. We may suspend or end your account if you break these terms.</p>
+
+  <h2>Changes</h2>
+  <p>We may update these terms. If the changes are important we will tell you in the app. Continuing to use Nomi means you accept them.</p>
+
+  <h2>Contact</h2>
+  <p><a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></p>
+</Legal>

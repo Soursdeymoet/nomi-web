@@ -1,0 +1,121 @@
+---
+import mark from '../assets/brand/nomi-mark.svg?raw';
+import { homePath, languages, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const home = homePath(lang);
+const anchor = (id: string) => (home === '/' ? `/#${id}` : `${home}#${id}`);
+const otherLang = (Object.keys(languages) as Lang[]).find((l) => l !== lang)!;
+---
+
+<header class="header">
+  <div class="container header-inner">
+    <a class="brand" href={home} aria-label="Nomi">
+      <span class="brand-mark" set:html={mark} />
+      <span class="brand-name">Nomi</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href={anchor('features')}>{t('nav.features')}</a>
+      <a href={anchor('safety')}>{t('nav.safety')}</a>
+      <a href={anchor('faq')}>{t('nav.faq')}</a>
+    </nav>
+    <div class="actions">
+      <a class="lang" href={homePath(otherLang)} hreflang={otherLang} lang={otherLang}>
+        {languages[otherLang]}
+      </a>
+      <a class="cta" href={anchor('download')}>{t('nav.download')}</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--surface) 85%, transparent);
+    backdrop-filter: saturate(180%) blur(16px);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 64px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 22px;
+  }
+  .brand-mark :global(svg) {
+    width: 32px;
+    height: 32px;
+  }
+  .nav {
+    display: flex;
+    gap: 20px;
+    margin-left: auto;
+  }
+  .nav a,
+  .lang {
+    color: var(--ink-2);
+    text-decoration: none;
+    font-weight: 500;
+    /* 44px minimum touch target. */
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+  }
+  .nav a:hover,
+  .lang:hover {
+    color: var(--ink);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .cta {
+    background: var(--pink-solid);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+  }
+  .cta:hover {
+    background: var(--pink-solid-hover);
+  }
+  @media (max-width: 720px) {
+    .nav {
+      display: none;
+    }
+    .actions {
+      margin-left: auto;
+      gap: 8px;
+    }
+    .cta {
+      padding: 0 14px;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+    .brand-name {
+      display: none;
+    }
+  }
+</style>

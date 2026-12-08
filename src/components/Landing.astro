@@ -1,0 +1,385 @@
+---
+// The whole landing page, rendered for one language. pages/index.astro (en) and
+// pages/km/index.astro (km) both render this with their own `lang`.
+import PhoneFrame from './PhoneFrame.astro';
+import StoreBadges from './StoreBadges.astro';
+import { useTranslations, type Lang, type UiKey } from '../i18n/ui';
+
+import discovery from '../assets/screens/discovery.png';
+import lookingFor from '../assets/screens/looking-for.png';
+import chat from '../assets/screens/chat.png';
+import profile from '../assets/screens/profile.png';
+import privacy from '../assets/screens/privacy.png';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const steps = [1, 2, 3].map((n) => ({
+  n,
+  title: t(`how.${n}.title` as UiKey),
+  body: t(`how.${n}.body` as UiKey),
+}));
+
+const features = [
+  { key: 'discover', img: discovery, alt: t('phone.alt.discovery') },
+  { key: 'lookingFor', img: lookingFor, alt: t('phone.alt.lookingFor') },
+  { key: 'chat', img: chat, alt: t('phone.alt.chat') },
+  { key: 'profile', img: profile, alt: t('phone.alt.profile') },
+].map((f) => ({
+  ...f,
+  title: t(`features.${f.key}.title` as UiKey),
+  body: t(`features.${f.key}.body` as UiKey),
+}));
+
+const safety = [1, 2, 3, 4, 5].map((n) => ({
+  title: t(`safety.${n}.title` as UiKey),
+  body: t(`safety.${n}.body` as UiKey),
+}));
+
+const faq = [1, 2, 3, 4, 5].map((n) => ({
+  q: t(`faq.${n}.q` as UiKey),
+  a: t(`faq.${n}.a` as UiKey),
+}));
+---
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow">{t('hero.eyebrow')}</p>
+      <h1>{t('hero.title')}</h1>
+      <p class="lead">{t('hero.subtitle')}</p>
+      <StoreBadges lang={lang} />
+    </div>
+    <div class="hero-visual">
+      <PhoneFrame src={discovery} alt={t('phone.alt.discovery')} width={300} eager />
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="section how">
+  <div class="container">
+    <h2 class="section-title">{t('how.title')}</h2>
+    <ol class="steps">
+      {
+        steps.map((s) => (
+          <li>
+            <span class="step-n" aria-hidden="true">{s.n}</span>
+            <h3>{s.title}</h3>
+            <p>{s.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<!-- Features -->
+<section id="features" class="section features">
+  <div class="container">
+    <h2 class="section-title">{t('features.title')}</h2>
+    <div class="feature-list">
+      {
+        features.map((f, i) => (
+          <article class:list={['feature', { flip: i % 2 === 1 }]}>
+            <div class="feature-copy">
+              <h3>{f.title}</h3>
+              <p>{f.body}</p>
+            </div>
+            <PhoneFrame src={f.img} alt={f.alt} width={260} />
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Safety -->
+<section id="safety" class="section safety">
+  <div class="container safety-inner">
+    <div>
+      <h2 class="section-title left">{t('safety.title')}</h2>
+      <p class="section-subtitle left">{t('safety.subtitle')}</p>
+      <ul class="safety-list">
+        {
+          safety.map((s) => (
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+              <div>
+                <h3>{s.title}</h3>
+                <p>{s.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <PhoneFrame src={privacy} alt={t('phone.alt.privacy')} width={280} />
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="section faq">
+  <div class="container narrow">
+    <h2 class="section-title">{t('faq.title')}</h2>
+    {
+      faq.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))
+    }
+  </div>
+</section>
+
+<!-- Download CTA -->
+<section id="download" class="cta">
+  <div class="container cta-inner">
+    <h2>{t('cta.title')}</h2>
+    <p>{t('cta.subtitle')}</p>
+    <StoreBadges lang={lang} inverted />
+  </div>
+</section>
+
+<style>
+  /* Hero */
+  .hero {
+    background: radial-gradient(1200px 500px at 80% 0%, var(--pink-soft), transparent 70%);
+    padding: 72px 0 96px;
+  }
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .eyebrow {
+    display: inline-block;
+    color: var(--pink-strong);
+    background: var(--pink-soft);
+    font-weight: 600;
+    font-size: 14px;
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  h1 {
+    font-size: clamp(40px, 6vw, 64px);
+    font-weight: 700;
+  }
+  .lead {
+    font-size: 20px;
+    color: var(--ink-2);
+    max-width: 520px;
+    margin-bottom: 32px;
+  }
+  .hero-visual {
+    display: flex;
+    justify-content: center;
+  }
+
+  /* How it works */
+  .how {
+    background: var(--surface-2);
+  }
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 48px 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .steps li {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px;
+  }
+  .step-n {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--pink-solid);
+    color: #fff;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .steps h3 {
+    font-size: 20px;
+  }
+  .steps p {
+    color: var(--ink-2);
+    margin: 0;
+  }
+
+  /* Features */
+  .feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 96px;
+    margin-top: 64px;
+  }
+  .feature {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+    justify-items: center;
+  }
+  .feature.flip .feature-copy {
+    order: 2;
+  }
+  .feature-copy {
+    max-width: 440px;
+  }
+  .feature h3 {
+    font-size: clamp(24px, 3vw, 32px);
+  }
+  .feature p {
+    color: var(--ink-2);
+    font-size: 18px;
+  }
+
+  /* Safety */
+  .safety {
+    background: var(--surface-2);
+  }
+  .safety-inner {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 48px;
+    align-items: center;
+    justify-items: center;
+  }
+  .left {
+    text-align: left;
+    margin-left: 0;
+  }
+  .safety-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 20px;
+  }
+  .safety-list li {
+    display: flex;
+    gap: 14px;
+  }
+  .safety-list svg {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    padding: 4px;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--pink-solid);
+    margin-top: 2px;
+  }
+  .safety-list h3 {
+    font-size: 18px;
+    margin-bottom: 2px;
+  }
+  .safety-list p {
+    color: var(--ink-2);
+    margin: 0;
+  }
+
+  /* FAQ */
+  .narrow {
+    max-width: 760px;
+  }
+  details {
+    border-bottom: 1px solid var(--line);
+    padding: 20px 0;
+  }
+  summary {
+    cursor: pointer;
+    min-height: 44px;
+    align-items: center;
+    font-weight: 600;
+    font-size: 18px;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '+';
+    color: var(--pink);
+    font-size: 24px;
+    line-height: 1;
+  }
+  details[open] summary::after {
+    content: '−';
+  }
+  details p {
+    color: var(--ink-2);
+    margin: 12px 0 0;
+  }
+
+  /* CTA */
+  .cta {
+    background: linear-gradient(135deg, #d42a57, #8e1c3b);
+    color: #fff;
+    padding: 88px 0;
+    text-align: center;
+  }
+  .cta-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .cta h2 {
+    font-size: clamp(28px, 4vw, 40px);
+    max-width: 640px;
+  }
+  .cta p {
+    opacity: 0.9;
+    margin-bottom: 28px;
+  }
+
+  @media (max-width: 860px) {
+    .hero-inner,
+    .feature,
+    .safety-inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero {
+      padding-top: 48px;
+      text-align: center;
+    }
+    .lead {
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .hero-copy :global(.badges) {
+      justify-content: center;
+    }
+    .feature.flip .feature-copy {
+      order: 0;
+    }
+    .feature-copy {
+      text-align: center;
+    }
+    .feature-list {
+      gap: 72px;
+    }
+    .steps {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

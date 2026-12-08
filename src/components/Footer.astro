@@ -1,0 +1,76 @@
+---
+import { site } from '../config/site';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+
+// Legal pages are English only for now.
+const links = [
+  { href: '/privacy', label: t('footer.privacy') },
+  { href: '/terms', label: t('footer.terms') },
+  { href: '/support', label: t('footer.support') },
+  { href: '/delete-account', label: t('footer.deleteAccount') },
+  { href: '/child-safety', label: t('footer.childSafety') },
+];
+
+const social = Object.entries(site.social).filter(([, url]) => url);
+---
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <nav aria-label="Legal">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+    {
+      social.length > 0 && (
+        <nav aria-label="Social">
+          {social.map(([name, url]) => (
+            <a href={url} rel="noopener" target="_blank">
+              {name[0].toUpperCase() + name.slice(1)}
+            </a>
+          ))}
+        </nav>
+      )
+    }
+    <p class="copy">© {year} {site.operator}. {t('footer.rights')}</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--line);
+    padding: 40px 0;
+    font-size: 15px;
+    color: var(--ink-3);
+  }
+  .footer-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+  }
+  a {
+    color: var(--ink-2);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+  .copy {
+    margin: 0;
+  }
+</style>

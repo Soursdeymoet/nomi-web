@@ -1,0 +1,12 @@
+{
+  "projects": {
+    "default": "nomi-24db5"
+  },
+  "targets": {
+    "nomi-24db5": {
+      "hosting": {
+        "web": ["nomi-chat-web"]
+      }
+    }
+  }
+}

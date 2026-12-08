@@ -1,0 +1,72 @@
+# nomi-web
+
+Static marketing site for Nomi: one landing page (English `/`, Khmer `/km`) plus the pages
+the stores require. Built with [Astro](https://astro.build), hosted on Firebase Hosting.
+
+## Pages
+
+| Path | What | Status |
+|---|---|---|
+| `/`, `/km` | Landing page (hero, how it works, features, safety, FAQ, download) | Ready |
+| `/support` | Support URL for App Store Connect | Ready (check email) |
+| `/privacy` | Privacy policy (App Privacy + Play Data safety) | **Draft** |
+| `/terms` | Terms of use | **Draft** |
+| `/delete-account` | Web account deletion (required by Google Play) | **Draft** |
+| `/child-safety` | CSAE standards (required by Google Play for social/dating apps) | **Draft** |
+
+Draft pages show a yellow banner and are `noindex`. After reviewing the text against how the app
+and backend really handle data, set `draft={false}` on `<Legal>` in that page.
+
+## Develop
+
+```sh
+npm install
+npm run dev        # http://localhost:4321
+npx astro check    # type-check
+npm run build      # -> dist/
+npm run preview
+```
+
+## Where things live
+
+- `src/config/site.ts`: store links, support email, operator name, social links (TODOs here)
+- `src/i18n/ui.ts`: all landing-page copy, English and Khmer
+- `src/components/Landing.astro`: landing page sections
+- `src/pages/*.astro`: legal and support pages (English only)
+- `src/assets/screens/`: raw iOS screenshots copied from `nomi-app/store/raw/ios`
+- `public/`: favicons and `og-image.png` (copied from `nomi-app/store`)
+
+Colors come from `nomi-app/store/brand-kit` (Nomi Pink `#D42A57`); the font is Kantumruy Pro,
+the same as the app, self-hosted (covers Latin and Khmer).
+
+## Deploy (Firebase Hosting)
+
+Firebase project `nomi-24db5`, hosting target `web` -> site `nomi-chat-web`. The site has to exist first:
+
+```sh
+firebase login
+firebase hosting:sites:create nomi-chat-web --project nomi-24db5   # done (8 Dec 2026)
+npm run build
+firebase hosting:channel:deploy preview --only hosting:web    # temporary preview URL
+firebase deploy --only hosting:web                             # https://nomi-chat-web.web.app
+```
+
+## Moving `nomi-chat.app` here later
+
+Today the backend serves the apex `nomi-chat.app`, including files the apps depend on:
+
+- `/.well-known/apple-app-site-association` (iOS universal links)
+- `/.well-known/assetlinks.json` (Android App Links)
+- `/u/<username>` (profile link fallback page)
+
+Before pointing the apex at Firebase:
+
+1. Copy both `.well-known` files into `public/.well-known/` (`firebase.json` already serves them
+   as `application/json`, and `.well-known` is not ignored). They must return 200 with no redirect.
+2. Decide who owns `/u/**`: build it here, or keep it on the backend (Firebase can only rewrite to
+   Cloud Run/Functions, not to an external URL).
+3. After the switch, re-check: `curl -sI https://nomi-chat.app/.well-known/assetlinks.json`, the
+   Digital Asset Links API, and tapping a profile link on both platforms
+   (see `nomi-app/docs/DEEP_LINKS_AND_USERNAMES.md`).
+
+Until then, use `nomi-chat-web.web.app` or a subdomain such as `www.nomi-chat.app`.

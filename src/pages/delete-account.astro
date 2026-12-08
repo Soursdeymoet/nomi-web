@@ -1,0 +1,37 @@
+---
+// Google Play requires a web page where users can ask for their account to be deleted
+// without the app. The in-app path must match the app once Delete Account ships.
+import Legal from '../layouts/Legal.astro';
+import { site } from '../config/site';
+
+const subject = encodeURIComponent('Delete my Nomi account');
+const body = encodeURIComponent('Please delete my Nomi account.\n\nAccount email:\nUsername:');
+---
+
+<Legal title="Delete your Nomi account" description="How to delete your Nomi account and data." updated="8 December 2026">
+  <h2>In the app</h2>
+  <ol>
+    <li>Open Nomi and go to the <strong>Me</strong> tab.</li>
+    <li>Tap <strong>Delete Account</strong> and confirm.</li>
+  </ol>
+
+  <h2>Without the app</h2>
+  <p>
+    Email <a href={`mailto:${site.supportEmail}?subject=${subject}&body=${body}`}>{site.supportEmail}</a> from the email
+    address of your Nomi account, with the subject "Delete my Nomi account". We may ask you to confirm the request
+    before we delete anything. We complete requests within 30 days.
+  </p>
+
+  <h2>What gets deleted</h2>
+  <ul>
+    <li>Your profile: name, username, photos, bio, interests and what you are looking for.</li>
+    <li>Your location data, devices and notification tokens.</li>
+    <li>Messages, photos and voice notes you have sent.</li>
+  </ul>
+
+  <h2>What may be kept</h2>
+  <p>
+    We may keep limited records for up to 90 days where the law requires it, or to deal with safety reports and
+    prevent abuse (for example, to stop a banned user from signing up again). After that they are deleted.
+  </p>
+</Legal>

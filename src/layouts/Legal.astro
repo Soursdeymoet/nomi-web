@@ -1,0 +1,74 @@
+---
+// Layout for policy and support pages (English only for now).
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** e.g. "8 December 2026". Update whenever the content changes. */
+  updated?: string;
+  /**
+   * Shows a visible "draft" banner and keeps the page out of search results.
+   * Set to false only after the text has been reviewed against how the app and
+   * backend actually handle data.
+   */
+  draft?: boolean;
+}
+
+const { title, description, updated, draft = true } = Astro.props;
+---
+
+<Base lang="en" title={`${title} · Nomi`} description={description} noindex={draft}>
+  <article class="legal container">
+    {
+      draft && (
+        <p class="draft" role="note">
+          Draft: this page has not been reviewed yet and may change.
+        </p>
+      )
+    }
+    <h1>{title}</h1>
+    {updated && <p class="updated">Last updated: {updated}</p>}
+    <slot />
+  </article>
+</Base>
+
+<style>
+  .legal {
+    max-width: 760px;
+    padding-top: 56px;
+    padding-bottom: 96px;
+  }
+  .legal h1 {
+    font-size: clamp(32px, 5vw, 44px);
+  }
+  .updated {
+    color: var(--ink-3);
+    font-size: 15px;
+    margin-bottom: 40px;
+  }
+  .draft {
+    background: #fff4d6;
+    color: #6b4b00;
+    border: 1px solid #f1d58a;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 15px;
+    margin-bottom: 32px;
+  }
+  .legal :global(h2) {
+    font-size: 24px;
+    margin-top: 40px;
+  }
+  .legal :global(h3) {
+    font-size: 19px;
+    margin-top: 24px;
+  }
+  .legal :global(p),
+  .legal :global(li) {
+    color: var(--ink-2);
+  }
+  .legal :global(li) {
+    margin-bottom: 6px;
+  }
+</style>
