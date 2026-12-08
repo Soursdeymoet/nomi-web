@@ -254,3 +254,45 @@ for (const path of PATHS) {
       assert.deepEqual(r, { panels: 5, tabs: 0 });
     }));
 }
+
+// ---------- Task 6b: how it works, FAQ, download ----------
+for (const path of PATHS) {
+  test(`${path} @390: FAQ rows are padded cards with 44px summaries`, () =>
+    withPage({ path, width: 390 }, async (page) => {
+      const rows = await page.evaluate(() =>
+        [...document.querySelectorAll('#faq details')].map((d) => {
+          const s = d.querySelector('summary');
+          const range = document.createRange();
+          range.selectNodeContents(s);
+          return {
+            h: s.getBoundingClientRect().height,
+            inset: range.getClientRects()[0].left - d.getBoundingClientRect().left,
+            bg: getComputedStyle(d).backgroundColor,
+          };
+        }),
+      );
+      assert.equal(rows.length, 5);
+      for (const r of rows) {
+        assert.ok(r.h >= 44, `summary ${r.h}px`);
+        assert.ok(r.inset >= 16, `text inset ${r.inset}px`);
+        assert.notEqual(r.bg, 'rgba(0, 0, 0, 0)', 'row has a card background');
+      }
+    }));
+
+  test(`${path}: steps stack at 390 and sit in a row at 1024`, async () => {
+    const lefts = (width) =>
+      withPage({ path, width }, (page) =>
+        page.evaluate(() => [...new Set([...document.querySelectorAll('.steps li')].map((li) => Math.round(li.getBoundingClientRect().left)))].length),
+      );
+    assert.equal(await lefts(390), 1);
+    assert.equal(await lefts(1024), 3);
+  });
+
+  for (const scheme of SCHEMES) {
+    test(`${path} ${scheme}: download panel is brand pink`, () =>
+      withPage({ path, width: 390, scheme }, async (page) => {
+        const bg = await page.$eval('#download .panel', (el) => getComputedStyle(el).backgroundColor);
+        assert.equal(bg, 'rgb(212, 42, 87)');
+      }));
+  }
+}

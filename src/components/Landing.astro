@@ -116,11 +116,13 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
 </section>
 
 <!-- Download CTA -->
-<section id="download" class="cta">
-  <div class="container cta-inner">
+<section id="download" class="download">
+  <div class="container">
+    <div class="panel">
     <h2>{t('cta.title')}</h2>
     <p>{t('cta.subtitle')}</p>
-    <StoreBadges lang={lang} />
+      <StoreBadges lang={lang} />
+    </div>
   </div>
 </section>
 
@@ -185,7 +187,7 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
 
   /* How it works */
   .how {
-    background: var(--surface-2);
+    background: var(--surface);
   }
   .steps {
     list-style: none;
@@ -196,9 +198,9 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
     gap: 24px;
   }
   .steps li {
-    background: var(--surface);
-    border: 1px solid var(--line);
+    background: var(--card);
     border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
     padding: 28px;
   }
   .step-n {
@@ -282,15 +284,18 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
     max-width: 760px;
   }
   details {
-    border-bottom: 1px solid var(--line);
-    padding: 20px 0;
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-soft);
+    padding: 6px 20px;
+    margin-top: 12px;
   }
   summary {
     cursor: pointer;
-    min-height: 44px;
+    min-height: 56px;
     align-items: center;
     font-weight: 600;
-    font-size: 18px;
+    font-size: 17px;
     list-style: none;
     display: flex;
     justify-content: space-between;
@@ -301,8 +306,15 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
   }
   summary::after {
     content: '+';
-    color: var(--pink);
-    font-size: 24px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--pink-soft);
+    color: var(--pink-strong);
+    font-size: 20px;
     line-height: 1;
   }
   details[open] summary::after {
@@ -310,28 +322,33 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
   }
   details p {
     color: var(--ink-2);
-    margin: 12px 0 0;
+    margin: 0 0 16px;
   }
 
-  /* CTA */
-  .cta {
-    background: linear-gradient(135deg, #d42a57, #8e1c3b);
-    color: #fff;
-    padding: 88px 0;
-    text-align: center;
+  /* Download */
+  .download {
+    padding: 24px 0 96px;
   }
-  .cta-inner {
+  .download .panel {
+    background: var(--pink-solid);
+    color: #fff;
+    border-radius: 32px;
+    padding: 64px 32px;
+    text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
+    box-shadow: 0 30px 60px -30px rgb(212 42 87 / 0.6);
   }
-  .cta h2 {
+  .download h2 {
     font-size: clamp(28px, 4vw, 40px);
     max-width: 640px;
   }
-  .cta p {
-    opacity: 0.9;
+  .download p {
     margin-bottom: 28px;
+  }
+  .download :global(.badges) {
+    justify-content: center;
   }
 
   @media (max-width: 860px) {
@@ -356,6 +373,30 @@ const faq = [1, 2, 3, 4, 5].map((n) => ({
     }
     .steps {
       grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 32px;
+    }
+    /* Number beside the text on phones, like the approved mockup. */
+    .steps li {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr);
+      column-gap: 14px;
+      padding: 20px;
+    }
+    .step-n {
+      grid-row: span 2;
+      margin-bottom: 0;
+    }
+    .steps h3 {
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+    .download {
+      padding: 8px 0 64px;
+    }
+    .download .panel {
+      padding: 44px 20px;
+      border-radius: 28px;
     }
   }
 </style>
