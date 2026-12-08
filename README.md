@@ -37,6 +37,8 @@ both languages and both color schemes, plus the gallery, motion and reduced-moti
 - `src/config/site.ts`: store links, support email, operator name, social links (TODOs here)
 - `src/i18n/ui.ts`: all landing-page copy, English and Khmer
 - `src/components/Landing.astro`: landing page sections (hero → safety → how it works → gallery → FAQ → download)
+- `src/components/Header.astro` + `src/scripts/header.ts`: sticky header; see-through at the top,
+  a floating capsule once scrolled, a pill marking the section in view (desktop), logo sparkle
 - `src/components/HeroVisual.astro`: tilted phones and chat bubbles in the hero
 - `src/components/ScreenGallery.astro` + `src/scripts/gallery.ts`: the auto-advancing screen carousel
   (screens slide, captions fade) with iOS | Android and Phone | Tablet | Foldable switches; pause
