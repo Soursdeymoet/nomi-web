@@ -2,7 +2,7 @@
 // Google Play's Child Safety Standards policy requires social and dating apps to publish
 // their standards against child sexual abuse and exploitation (CSAE) and name a contact.
 import Legal from '../layouts/Legal.astro';
-import { site } from '../config/site';
+import { contactHref } from '../config/site';
 ---
 
 <Legal title="Child safety standards" description="Nomi's standards against child sexual abuse and exploitation." updated="8 December 2026">
@@ -21,14 +21,15 @@ import { site } from '../config/site';
 
   <h2>How to report</h2>
   <p>
-    In the app, block the user from their profile or chat. Then email
-    {' '}<a href={`mailto:${site.supportEmail}?subject=${encodeURIComponent('Child safety report')}`}>{site.supportEmail}</a>
+    In the app, block the user from their profile or chat. Then
+    {' '}<a href={contactHref('OTHER')}>send us a report</a>
     with the username and what happened. If a child is in immediate danger, contact local police first.
   </p>
 
   <h2>Child safety contact</h2>
   <p>
-    Our designated contact for child safety questions and reports:
-    {' '}<a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>
+    Our designated contact for child safety questions and reports is the
+    {' '}<a href={contactHref('OTHER')}>Nomi support form</a>. Start your message with "Child safety" so it reaches
+    the right person first.
   </p>
 </Legal>

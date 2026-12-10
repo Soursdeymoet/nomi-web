@@ -2,10 +2,7 @@
 // Google Play requires a web page where users can ask for their account to be deleted
 // without the app. The in-app path must match the app once Delete Account ships.
 import Legal from '../layouts/Legal.astro';
-import { site } from '../config/site';
-
-const subject = encodeURIComponent('Delete my Nomi account');
-const body = encodeURIComponent('Please delete my Nomi account.\n\nAccount email:\nUsername:');
+import { contactHref } from '../config/site';
 ---
 
 <Legal title="Delete your Nomi account" description="How to delete your Nomi account and data." updated="8 December 2026">
@@ -17,9 +14,8 @@ const body = encodeURIComponent('Please delete my Nomi account.\n\nAccount email
 
   <h2>Without the app</h2>
   <p>
-    Email <a href={`mailto:${site.supportEmail}?subject=${subject}&body=${body}`}>{site.supportEmail}</a> from the email
-    address of your Nomi account, with the subject "Delete my Nomi account". We may ask you to confirm the request
-    before we delete anything. We complete requests within 30 days.
+    Send us a <a href={contactHref('ACCOUNT_DELETION')}>delete request</a> using the email or phone number of your
+    Nomi account, and include your username. We may ask you to confirm the request before we delete anything. We complete requests within 30 days.
   </p>
 
   <h2>What gets deleted</h2>

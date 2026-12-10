@@ -190,3 +190,30 @@ for (const [lang, file] of Object.entries(pages)) {
     }
   });
 }
+
+// ---------- Support contact form (no support inbox; the API takes messages) ----------
+test('support page has the contact form posting to the support API', () => {
+  const html = readDist('support.html');
+  const form = html.match(/<form[^>]*id="contact"[\s\S]*?<\/form>/)?.[0] ?? '';
+  assert.match(form, /data-endpoint="https:\/\/api\.nomi-chat\.app\/api\/v1\/support\/contact"/);
+  for (const name of ['name', 'phoneNumber', 'contact', 'subject', 'message']) {
+    assert.match(form, new RegExp(`name="${name}"`), `${name} field missing`);
+  }
+  for (const name of ['contact', 'subject', 'message']) {
+    assert.match(form, new RegExp(`name="${name}"[^>]*required`), `${name} should be required`);
+  }  assert.match(form, /data-subjects="https:\/\/api\.nomi-chat\.app\/api\/v1\/support\/subjects"/);
+  const select = form.match(/<select[^>]*name="subject"[\s\S]*?<\/select>/)?.[0] ?? '';
+  for (const code of ['CANNOT_LOGIN', 'ACCOUNT_DELETION', 'OTHER']) {
+    assert.match(select, new RegExp(`<option value="${code}"`), `${code} subject missing`);
+  }
+});
+
+test('delete-account links to the form with the deletion subject', () => {
+  assert.match(readDist('delete-account.html'), /href="\/support\?subject=ACCOUNT_DELETION#contact"/);
+});
+
+for (const file of ['support.html', 'delete-account.html', 'child-safety.html', 'privacy.html', 'terms.html']) {
+  test(`${file}: no mailto links to an inbox that doesn't exist`, () => {
+    assert.doesNotMatch(readDist(file), /mailto:|support@nomi-chat\.app/);
+  });
+}

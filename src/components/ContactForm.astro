@@ -1,0 +1,264 @@
+---
+// Contact form for /support. Posts straight to the public support API (no login, no cookies).
+// A `?subject=CODE` query parameter pre-selects the subject, so other pages can link here with a topic.
+import { site, supportSubjects } from '../config/site';
+---
+
+<form
+  id="contact"
+  class="contact"
+  data-contact-form
+  data-endpoint={site.supportContactApi}
+  data-subjects={site.supportSubjectsApi}
+  novalidate
+>
+  <div class="row">
+    <label class="field">
+      <span>Name <em>(optional)</em></span>
+      <input name="name" type="text" autocomplete="name" maxlength="100" />
+    </label>
+    <label class="field">
+      <span>Phone number <em>(optional)</em></span>
+      <input name="phoneNumber" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" />
+    </label>
+  </div>
+
+  <label class="field">
+    <span>Email or Telegram</span>
+    <input
+      name="contact"
+      type="text"
+      autocomplete="email"
+      required
+      maxlength="150"
+      aria-describedby="contact-hint"
+    />
+    <small id="contact-hint">So we can reply. Use the one linked to your Nomi account if you can.</small>
+  </label>
+
+  <label class="field">
+    <span>Subject</span>
+    <select name="subject" required>
+      <option value="" disabled selected>Choose a topic</option>
+      {supportSubjects.map((s) => <option value={s.code}>{s.label}</option>)}
+    </select>
+  </label>
+
+  <label class="field">
+    <span>Message</span>
+    <textarea name="message" rows="6" required maxlength="2000" aria-describedby="message-hint"></textarea>
+    <small id="message-hint">Never include your password or verification code.</small>
+  </label>
+
+  <!-- Honeypot: hidden from people, often filled in by bots. -->
+  <label class="hp" aria-hidden="true">
+    Website <input name="website" type="text" tabindex="-1" autocomplete="off" />
+  </label>
+
+  <div class="actions">
+    <button type="submit">Send message</button>
+    <p class="status" role="status" aria-live="polite" tabindex="-1" data-status></p>
+  </div>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement;
+
+    const subject = form.elements.namedItem('subject') as HTMLSelectElement;
+    const preselect = () => {
+      const preset = new URLSearchParams(location.search).get('subject');
+      if (!subject.value && preset && [...subject.options].some((o) => o.value === preset)) subject.value = preset;
+    };
+    preselect();
+
+    // Refresh the topics from the API; the built-in list stays if this fails.
+    fetch(form.dataset.subjects!, { headers: { 'Accept-Language': 'en' }, credentials: 'omit' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const list = data?.data;
+        if (!Array.isArray(list) || !list.length) return;
+        const chosen = subject.value;
+        subject.replaceChildren(subject.options[0]);
+        for (const { code, label } of list) {
+          if (typeof code === 'string' && typeof label === 'string') subject.add(new Option(label, code));
+        }
+        subject.value = chosen;
+        if (!subject.value) {
+          subject.selectedIndex = 0;
+          preselect();
+        }
+      })
+      .catch(() => {});
+
+    const say = (text: string, kind: 'error' | 'ok' | '' = '') => {
+      status.textContent = text;
+      status.dataset.kind = kind;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      say('');
+
+      const invalid = ['contact', 'subject', 'message'].map(field).find((el) => !el.value.trim());
+      if (invalid) {
+        say('Please add your contact, choose a topic and write a message.', 'error');
+        invalid.focus();
+        return;
+      }
+
+      // Bots fill the hidden field; act as if it worked and send nothing.
+      if (field('website').value) {
+        form.reset();
+        say('Thanks! Your message has been sent.', 'ok');
+        return;
+      }
+
+      const body = {
+        name: field('name').value.trim(),
+        phoneNumber: field('phoneNumber').value.trim(),
+        contact: field('contact').value.trim(),
+        subject: field('subject').value.trim(),
+        message: field('message').value.trim(),
+      };
+
+      button.disabled = true;
+      button.textContent = 'Sending…';
+      try {
+        const res = await fetch(form.dataset.endpoint!, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'omit',
+          body: JSON.stringify(body),
+        });
+        const data = await res.json().catch(() => null);
+        // The API answers { code, message, data }; code 10000 means success.
+        if (res.ok && (data?.code === undefined || data.code === 10000)) {
+          form.reset();
+          say("Thanks! Your message has been sent. We'll reply as soon as we can.", 'ok');
+        } else if (res.status === 429) {
+          const wait = Number(res.headers.get('Retry-After'));
+          const when = wait > 0 ? `in ${Math.ceil(wait / 60)} min` : 'in a few minutes';
+          say(`You've sent a few messages already. Please try again ${when}.`, 'error');
+        } else {
+          // Errors read like "field: Reason"; show the reason.
+          const reason = typeof data?.message === 'string' ? data.message.replace(/^\w+:\s*/, '') : '';
+          say(res.status < 500 && reason ? reason : 'Something went wrong on our side. Please try again later.', 'error');
+        }
+      } catch {
+        say("We couldn't reach Nomi. Check your connection and try again.", 'error');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Send message';
+        status.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .contact {
+    scroll-margin-top: 96px; /* clear the floating header on /support#contact */
+    display: grid;
+    gap: 18px;
+    margin: 24px 0 8px;
+    padding: 24px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+  }
+  .row {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+  .field {
+    display: grid;
+    gap: 6px;
+  }
+  .field > span {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .field em {
+    font-style: normal;
+    font-weight: 400;
+    color: var(--ink-3);
+  }
+  .field small {
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+    font-size: 16px; /* 16px stops iOS zooming in on focus. */
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    width: 100%;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 140px;
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--pink);
+    outline-offset: 1px;
+    border-color: transparent;
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+  }
+  button {
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: var(--pink-solid);
+    border: 0;
+    border-radius: 999px;
+    padding: 12px 24px;
+    cursor: pointer;
+  }
+  button:hover {
+    background: var(--pink-solid-hover);
+  }
+  button:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+  .status {
+    margin: 0;
+    font-size: 15px;
+  }
+  .status:focus {
+    outline: none;
+  }
+  .status[data-kind='error'] {
+    color: var(--pink-strong);
+  }
+  .status[data-kind='ok'] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+</style>

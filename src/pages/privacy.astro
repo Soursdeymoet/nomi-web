@@ -3,7 +3,7 @@
 // what is stored, for how long, where servers are, and who the operator is.
 // The same URL goes in App Store Connect (App Privacy) and the Play Data safety form.
 import Legal from '../layouts/Legal.astro';
-import { site } from '../config/site';
+import { site, contactHref } from '../config/site';
 ---
 
 <Legal title="Privacy Policy" description="How Nomi collects, uses and protects your information." updated="8 December 2026">
@@ -82,5 +82,5 @@ import { site } from '../config/site';
   <p>If we change this policy we will update the date above and, for important changes, tell you in the app.</p>
 
   <h2>Contact</h2>
-  <p>Questions about privacy: <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></p>
+  <p>Questions about privacy: <a href={contactHref('ACCOUNT_DELETION')}>contact Nomi support</a></p>
 </Legal>

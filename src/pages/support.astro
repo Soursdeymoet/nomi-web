@@ -1,18 +1,18 @@
 ---
 import Legal from '../layouts/Legal.astro';
-import { site } from '../config/site';
+import ContactForm from '../components/ContactForm.astro';
 ---
 
 <Legal title="Support" description="Get help with Nomi." draft={false}>
   <p>
-    Need help? Email us at <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a> and we will get back to you
-    as soon as we can. Please include the email address of your Nomi account (never your password).
+    Need help? Send us a message below and we will get back to you as soon as we can. No sign-in needed.
   </p>
+  <ContactForm />
 
   <h2>Report a user</h2>
   <p>
-    If someone makes you feel unsafe, block them from their profile or from the chat, then email us with their
-    username. If you are in danger, contact local emergency services first.
+    If someone makes you feel unsafe, block them from their profile or from the chat, then send us a message above
+    with their username. If you are in danger, contact local emergency services first.
   </p>
 
   <h2>Common questions</h2>

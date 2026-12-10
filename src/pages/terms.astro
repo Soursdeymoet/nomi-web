@@ -2,7 +2,7 @@
 // DRAFT. Have the terms reviewed before setting draft={false}. The app shows terms
 // acceptance at sign-up; keep this page and that screen in step.
 import Legal from '../layouts/Legal.astro';
-import { site } from '../config/site';
+import { site, contactHref } from '../config/site';
 ---
 
 <Legal title="Terms of Use" description="The rules for using Nomi." updated="8 December 2026">
@@ -59,5 +59,5 @@ import { site } from '../config/site';
   <p>We may update these terms. If the changes are important we will tell you in the app. Continuing to use Nomi means you accept them.</p>
 
   <h2>Contact</h2>
-  <p><a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></p>
+  <p><a href={contactHref()}>Contact Nomi support</a></p>
 </Legal>
