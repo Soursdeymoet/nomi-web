@@ -24,9 +24,13 @@ if (stage && motion) {
     const measure = () => {
       const copy = bubble.cloneNode(true) as HTMLElement;
       copy.removeAttribute('data-state');
-      copy.style.cssText = 'visibility:hidden;transition:none';
+      copy.style.cssText = 'visibility:hidden;transition:none;scale:none;translate:none';
       stage.append(copy);
-      const size = { w: copy.offsetWidth, h: copy.offsetHeight, text: copy.querySelector<HTMLElement>('.text')!.offsetWidth };
+      // Round up, not down (as offsetWidth does): a locked width a fraction too narrow wraps the
+      // message's last word onto a second line while the bubble grows.
+      const box = copy.getBoundingClientRect();
+      const textW = copy.querySelector<HTMLElement>('.text')!.getBoundingClientRect().width;
+      const size = { w: Math.ceil(box.width), h: Math.ceil(box.height), text: Math.ceil(textW) };
       copy.remove();
       return size;
     };

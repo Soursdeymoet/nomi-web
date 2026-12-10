@@ -121,9 +121,10 @@ const bubbles = [
     border-bottom-left-radius: 6px;
     transform-origin: bottom left;
   }
+  /* Anchored by its right edge (by the tail), so it grows leftward from dots to message. */
   .bubble-out {
     bottom: 1cqi;
-    left: 30cqi;
+    right: 27cqi;
     background: var(--pink-solid);
     color: #fff;
     border-bottom-right-radius: 6px;
@@ -132,9 +133,9 @@ const bubbles = [
   /* Typing dots: only while hero.ts has the bubble "typing"; otherwise the message shows. */
   .typing {
     position: absolute;
-    left: 14px;
+    left: 50%;
     top: 50%;
-    translate: 0 -50%;
+    translate: -50% -50%;
     display: flex;
     gap: 4px;
     opacity: 0;
